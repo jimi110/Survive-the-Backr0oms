@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0800">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Backrooms">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Backrooms — Nivel 0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="overlay">
+  <h1>LEVEL 0</h1>
+  <p class="sub">Threshold</p>
+  <p class="desktop">WASD moverse · Ratón mirar · Shift correr · Esc pausa</p>
+  <p class="mobile">Joystick izquierdo: moverte · Desliza a la derecha: mirar</p>
+  <p class="click">[ Toca / haz clic para entrar ]</p>
+  <button id="install" hidden>⬇ Instalar app</button>
+  <p id="iosHint" class="hint" hidden>Para instalar: Compartir → «Añadir a pantalla de inicio»</p>
+</div>
+<div id="vignette"></div>
+<div id="touchUI">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="runBtn">CORRER</div>
+  <div id="pauseBtn">II</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="main.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+html, body { margin: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; height: 100%; background: #000; overflow: hidden; font-family: "Courier New", monospace; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#overlay {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10, 8, 0, 0.78); color: #d9c86a; text-align: center; cursor: pointer; z-index: 5;
+}
+#overlay h1 { font-size: 3rem; letter-spacing: 0.4em; margin: 0; }
+#overlay .sub { margin: 0.2em 0 2em; opacity: 0.7; letter-spacing: 0.3em; }
+#overlay .click { margin-top: 2em; animation: blink 1.6s steps(2) infinite; }
+#vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+@keyframes blink { 50% { opacity: 0.2; } }
+
+.mobile { display: none; }
+body.touch .mobile { display: block; }
+body.touch .desktop { display: none; }
+#install { margin-top: 1.2em; background: none; border: 1px solid #d9c86a; color: #d9c86a; font: inherit; padding: 0.6em 1.2em; letter-spacing: 0.15em; }
+.hint { font-size: 0.8rem; opacity: 0.7; margin-top: 1em; }
+#overlay { padding: env(safe-area-inset-top) 1em env(safe-area-inset-bottom); }
+#touchUI { display: none; }
+body.touch #touchUI.on { display: block; }
+#joyBase {
+  position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%;
+  border: 2px solid rgba(217, 200, 106, 0.45); background: rgba(217, 200, 106, 0.08);
+  z-index: 3; opacity: 0; transition: opacity 0.15s; pointer-events: none;
+}
+#joyBase.show { opacity: 1; }
+#joyKnob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(217, 200, 106, 0.5); }
+#runBtn, #pauseBtn {
+  position: fixed; z-index: 4; color: #d9c86a; text-align: center; font-size: 0.8rem; letter-spacing: 0.1em;
+  border: 2px solid rgba(217, 200, 106, 0.5); background: rgba(10, 8, 0, 0.35); border-radius: 50%;
+}
+#runBtn { right: calc(20px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 74px; height: 74px; line-height: 74px; }
+#runBtn.on { background: rgba(217, 200, 106, 0.35); }
+#pauseBtn { right: calc(16px + env(safe-area-inset-right)); top: calc(16px + env(safe-area-inset-top)); width: 40px; height: 40px; line-height: 40px; border-radius: 8px; }
