@@ -65,3 +65,20 @@ button:disabled{opacity:.3}
 .srow span{flex:1;font-size:.85rem}.srow small{opacity:.7}.srow i{opacity:.45}.srow em{color:#e8a070;font-style:normal}
 .srow.cur{border-color:#fff}.srow.pend{border-color:#e8a070}.srow button{margin:0;padding:.3em .7em}
 #overlay{touch-action:pan-y}
+
+/* Texturas nítidas (sin pixelado) y bolsa en la mano */
+#game{image-rendering:auto}
+#bag{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(10,8,0,.55);border:1px solid rgba(217,200,106,.45);padding:8px 10px;border-radius:6px;max-width:94vw}
+#bag.on{display:flex}
+#bagSlots{display:grid;grid-template-columns:repeat(6,48px);gap:5px}
+.bs{width:48px;height:48px;border:1px solid rgba(217,200,106,.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;position:relative;background:rgba(0,0,0,.35);cursor:pointer}
+.bs.sel{border-color:#fff;background:rgba(217,200,106,.25)}.bs small{position:absolute;right:3px;bottom:1px;font-size:.6rem}
+#bagInfo{font-size:.75rem;text-align:center;max-width:320px;min-height:1.2em}#bagHint{font-size:.62rem;opacity:.6}
+#hpBtn{position:fixed;z-index:4;width:40px;height:40px;line-height:40px;text-align:center;border:2px solid rgba(217,200,106,.5);background:rgba(10,8,0,.35);border-radius:8px;top:calc(16px + env(safe-area-inset-top));right:calc(112px + env(safe-area-inset-right))}
+#heldBtns{display:none;position:fixed;z-index:4;right:calc(20px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));flex-direction:column;gap:10px}
+#heldBtns.on{display:flex}#heldBtns div{padding:14px 16px;text-align:center;border:2px solid rgba(217,200,106,.5);background:rgba(10,8,0,.45);border-radius:10px;font-size:.8rem}
+
+/* Pausa sobre la partida congelada e iconos propios */
+#overlay.pause{background:rgba(0,0,0,.62)}#overlay.pause h1{animation:none}
+#bagBtn,#hpBtn{display:flex;align-items:center;justify-content:center;color:#d9c86a}
+.bs img{width:100%;height:100%;object-fit:contain;pointer-events:none}

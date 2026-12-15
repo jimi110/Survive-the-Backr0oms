@@ -1,10 +1,10 @@
 // Backrooms — Nivel 0 · v1.0 · index.html + style.css + main.js (todo en la raíz)
 (()=>{
 const BK=window.BK={},ITEMS={},PROPS={},LEVELS={};let LV=null;
-const $=i=>document.getElementById(i),S=4,H=3,CH=8,T=.3,m=(a,b)=>((a%b)+b)%b,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=i=>document.getElementById(i)||(console.warn('Falta #'+i),{style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},appendChild(){},setAttribute(){}}),S=4,H=3,CH=8,T=.3,m=(a,b)=>((a%b)+b)%b,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isTouch=matchMedia('(pointer: coarse)').matches||'ontouchstart' in window;
 if(isTouch)document.body.classList.add('touch');
-const cfg={sens:1,fov:75,q:isTouch?.7:.85,vol:.7,calm:false,keepInv:false,...JSON.parse(localStorage.getItem('bk_cfg')||'{}')};
+const cfg={sens:1,fov:75,q:isTouch?.85:1,vol:.7,calm:false,keepInv:false,...JSON.parse(localStorage.getItem('bk_cfg')||'{}')};
 const saveCfg=()=>localStorage.setItem('bk_cfg',JSON.stringify(cfg));
 const hash=(a,b,c,d)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483629)^Math.imul(d|0,1274126177);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296};
 
@@ -12,7 +12,7 @@ const hash=(a,b,c,d)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^M
 const canvas=$('game'),R=new THREE.WebGLRenderer({canvas,antialias:!isTouch,powerPreference:'high-performance'}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(cfg.fov,1,.05,70),FOG=0x6e6128;
 scene.fog=new THREE.FogExp2(FOG,.07);R.setClearColor(FOG);const amb=new THREE.AmbientLight(0xcfc080,.4);scene.add(amb);
 const resize=()=>{R.setPixelRatio(cfg.q);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cfg.fov;cam.updateProjectionMatrix()};
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);resize();BK.aniso=Math.min(8,R.capabilities.getMaxAnisotropy());R.autoClear=false;R.info.autoReset=false;
 
 // ---------- Texturas procedurales ----------
 const tex=(s,f,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=s;f(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapNearestFilter;t.anisotropy=4;t.repeat.set(rx,ry);return t};
@@ -21,9 +21,13 @@ const phong=t=>new THREE.MeshPhongMaterial({map:t,shininess:0,specular:0}); // i
 const pl=(t,y,r)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(160,160),phong(t));p.rotation.x=r;p.position.y=y;scene.add(p);return p};
 const floor=pl(null,0,-Math.PI/2),ceil=pl(null,H,Math.PI/2);
 
+// ---------- Mano en primera persona (escena aparte: nunca atraviesa paredes) ----------
+const hand=new THREE.Scene(),handRoot=new THREE.Group(),hg=new THREE.Group(),hs={m:null,kind:'',raise:0,tilt:1.2};
+handRoot.add(hg);hand.add(handRoot);hand.add(new THREE.AmbientLight(0xfff0d0,.8));{const l=new THREE.PointLight(0xfff2d8,.9,4);l.position.set(.3,.5,.4);handRoot.add(l)}
+const setHand=(m,kind,tilt)=>{hg.clear();hs.m=m;hs.kind=kind||'';hs.raise=0;hs.tilt=tilt||1.2;if(m)hg.add(m)};
 // ---------- Estado ----------
 const C={x:0,z:0},dr={x:0,z:0,d:0,yaw:-Math.PI/2,last:''},DX=[1,0,-1,0],DZ=[0,1,0,-1];
-let slotCtx='load',pend=-1,delp=-1,evT={},G=null,mode='menu',started=false,pitch=0,sel=-1,dev=false;
+let quitArm=false,slotCtx='load',pend=-1,delp=-1,evT={},G=null,mode='menu',started=false,pitch=0,sel=-1,dev=false;
 const fresh=seed=>({v:2,level:'',flags:{},deaths:[],sl:100,slot:-1,seed,x:0,z:0,yaw:0,hp:100,th:100,hu:100,st:100,sa:100,inv:Array(12).fill(null),taken:[],vis:[],exit:null,t:0});
 const load=()=>{try{const s=JSON.parse(localStorage.getItem('bk_save'));return s&&s.v===2?s:null}catch(e){return null}};
 const save=()=>{}; // el progreso solo se guarda al dormir (saveSlot)
@@ -36,7 +40,8 @@ const wallGeo=new THREE.BoxGeometry(S,H,T),pilGeo=new THREE.BoxGeometry(.8,H,.8)
 const wallMat=phong(null),litMat=new THREE.MeshBasicMaterial({color:0xfffbd0}),deadMat=new THREE.MeshBasicMaterial({color:0x3a3820}),itemMats={};
 const hit=(a,x,z,r)=>{for(const b of a)if(x>b.x-b.w/2-r&&x<b.x+b.w/2+r&&z>b.z-b.d/2-r&&z<b.z+b.d/2+r)return true;return false};
 const blocked=(x,z,r=.3)=>hit(nb,x,z,r);
-function spawnItem(g,items,key,id,x,z,k){const I=ITEMS[id];const mt=itemMats[id]||(itemMats[id]=new THREE.MeshLambertMaterial({color:I.c,emissive:I.c,emissiveIntensity:.3}));const mesh=new THREE.Mesh(itemGeo,mt);mesh.position.set(x,.15,z);mesh.rotation.y=x*3;g.add(mesh);items.push({key,id,mesh,x,z,k})}
+const proto=I=>I.proto||(I.proto=I.model(THREE));
+function spawnItem(g,items,key,id,x,z,k){const I=ITEMS[id],mesh=proto(I).clone();mesh.rotation.order='YXZ';mesh.rotation.y=(x*7.3+z*3.1)%6.28;if(I.flat){mesh.rotation.x=-Math.PI/2;mesh.position.y=.004}mesh.position.x=x;mesh.position.z=z;g.add(mesh);items.push({key,id,mesh,x,z,k})}
 function build(cx,cz){
  const k=cx+','+cz,ep=epoch.get(k)||0,hh=(x,z,n)=>hash(x,z,n,G.seed+ep*7919),g=new THREE.Group(),boxes=[],W=[],P=[],L=[],items=[],d=new THREE.Object3D();
  const gen=LV.generate(cx,cz,hh,api)||{},props=[];W.push(...(gen.walls||[]));P.push(...(gen.pillars||[]));L.push(...(gen.lights||[]));
@@ -88,23 +93,44 @@ function oddSound(){if(!au)return;const{c,mst}=au,o=c.createOscillator(),g=c.cre
 
 // ---------- Inventario ----------
 function addItem(id,k){const I=ITEMS[id];let s=G.inv.find(q=>q&&q.id===id&&q.n<I.max&&id!=='note');if(s){s.n++;return true}const i=G.inv.indexOf(null);if(i<0)return false;G.inv[i]={id,n:1,k};return true}
-function renderInv(){for(const[id,k]of[['vHp','hp'],['vTh','th'],['vHu','hu'],['vSt','st'],['vSa','sa'],['vSl','sl']])$(id).style.width=G[k]+'%';const s=$('slots');s.innerHTML='';G.inv.forEach((it,i)=>{const d=document.createElement('div');d.className='slot'+(i===sel?' sel':'');d.innerHTML=it?ITEMS[it.id].i+(it.n>1?`<small>${it.n}</small>`:''):'';d.onclick=()=>{sel=i;renderInv()};s.appendChild(d)});
- const it=G.inv[sel];$('idesc').innerHTML=it?`<b>${ITEMS[it.id].n}</b><br>${ITEMS[it.id].d}`:'Selecciona un objeto.';$('useBtn').disabled=$('dropBtn').disabled=!it}
-$('useBtn').onclick=()=>{const it=G.inv[sel];if(!it)return;const d=ITEMS[it.id];let ok=true;if(d.use)ok=d.use(api,it)===true;else for(const q in d.e||{})G[q]=clamp(G[q]+d.e[q],0,100);if(ok){if(--it.n<=0)G.inv[sel]=null;renderInv();save()}};
-$('dropBtn').onclick=()=>{const it=G.inv[sel];if(!it)return;let x=G.x-Math.sin(G.yaw),z=G.z-Math.cos(G.yaw);if(blocked(x,z,.2)){x=G.x;z=G.z}const c=chunks.get(pcx+','+pcz);if(c)spawnItem(c.g,c.items,'d'+Date.now(),it.id,x,z,it.k);if(--it.n<=0)G.inv[sel]=null;renderInv()};
+function renderInv(){for(const[id,k]of[['vHp','hp'],['vTh','th'],['vHu','hu'],['vSt','st'],['vSa','sa'],['vSl','sl']])$(id).style.width=G[k]+'%'}
+// ---- Bolsa y objeto en la mano: B saca la bolsa, eliges un objeto y te lo pones en la mano; clic para usarlo ----
+let bagOpen=false,held=-1,bagSel=0,drink=0,applied=false,clearAfter=false,bagProto=null;
+let thumbR=null;
+function thumb(I){if(I.thumb!==undefined)return I.thumb;try{if(!thumbR){thumbR=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});thumbR.setSize(96,96);thumbR.setClearColor(0,0)}
+ const s=new THREE.Scene(),o=proto(I).clone();s.add(new THREE.AmbientLight(0xffffff,.75));const l=new THREE.DirectionalLight(0xfff0d8,.9);l.position.set(1,2,2.5);s.add(l);
+ o.rotation.set(.25,-.6,0);s.add(o);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());o.position.sub(c);
+ const k=new THREE.PerspectiveCamera(28,1,.01,10);k.position.set(0,0,Math.max(z.x,z.y,z.z)*2.7);thumbR.render(s,k);I.thumb=thumbR.domElement.toDataURL()}catch(e){I.thumb=''}return I.thumb}
+function renderBag(){const s=$('bagSlots');s.innerHTML='';G.inv.forEach((it,i)=>{const d=document.createElement('div');d.className='bs'+(i===bagSel?' sel':'');d.innerHTML=it?`<img src="${thumb(ITEMS[it.id])}" alt="">`+(it.n>1?`<small>${it.n}</small>`:''):'';d.onclick=()=>{bagSel=i;equip(i)};s.appendChild(d)});
+ const it=G.inv[bagSel];$('bagInfo').textContent=it?`${ITEMS[it.id].n} — ${ITEMS[it.id].d}`:'Vacío'}
+function openBag(){if(mode!=='play'||drink>0)return;bagOpen=true;held=-1;bagSel=Math.max(0,G.inv.findIndex(Boolean));setHand((bagProto||(bagProto=BK.models.bag())).clone(),'bag');renderBag();$('bag').classList.add('on')}
+function closeBag(){if(!bagOpen)return;bagOpen=false;$('bag').classList.remove('on');if(hs.kind==='bag')setHand(null)}
+function equip(i){const s=G.inv[i];if(!s)return;closeBag();held=i;const d=ITEMS[s.id],o=proto(d).clone();o.scale.setScalar(d.hs||1.3);setHand(o,'item',d.tilt)}
+function useHeld(){if(drink>0||held<0||!G.inv[held])return;drink=.001;applied=false;clearAfter=false}
+function applyHeld(){const s=G.inv[held];if(!s)return;const d=ITEMS[s.id];let ok=true;if(d.use)ok=d.use(api,s)===true;else for(const q in d.e||{})G[q]=clamp(G[q]+d.e[q],0,100);if(ok&&--s.n<=0){G.inv[held]=null;held=-1;clearAfter=true}}
+function dropHeld(){const s=G.inv[held];if(mode!=='play'||drink>0||!s)return;let x=G.x-Math.sin(G.yaw),z=G.z-Math.cos(G.yaw);if(blocked(x,z,.2)){x=G.x;z=G.z}const c=chunks.get(pcx+','+pcz);if(c)spawnItem(c.g,c.items,'d'+Date.now(),s.id,x,z,s.k);if(--s.n<=0){G.inv[held]=null;held=-1;setHand(null)}}
+function resetHand(){bagOpen=false;held=-1;drink=0;$('bag').classList.remove('on');setHand(null)}
+const toggleBag=()=>bagOpen?closeBag():openBag();
+function updateHand(dt){if(drink>0){drink+=dt/1.4;if(drink>=.5&&!applied){applied=true;applyHeld()}if(drink>=1){drink=0;applied=false;if(clearAfter){setHand(null);clearAfter=false}}}
+ if(isTouch)$('heldBtns').classList.toggle('on',held>=0&&!bagOpen&&mode==='play');
+ handRoot.position.copy(cam.position);handRoot.quaternion.copy(cam.quaternion);if(!hs.m)return;
+ hs.raise=Math.min(1,hs.raise+dt*3.5);const e=hs.raise*hs.raise*(3-2*hs.raise),bag=hs.kind==='bag',d=drink>0?Math.sin(Math.PI*Math.min(drink,1)):0;
+ hg.position.set((bag?.27:.24)-d*.24+Math.sin(bob*.5)*.008,(bag?-.3:-.24)-(1-e)*.4+d*.14+Math.sin(bob)*.006,(bag?-.56:-.46)+d*.14);
+ hg.rotation.set((bag?.55:.1)+d*hs.tilt,bag?.25:-.35+d*.35,bag?0:-.12);
+ if(bag){const f=hs.m.getObjectByName('flap');if(f)f.rotation.x+=(-1.75-f.rotation.x)*Math.min(1,dt*8)}}
 
 // ---------- Estados de la aplicación ----------
 const joy={x:0,y:0};let touchRun=false;
-function setMode(x){mode=x;$('overlay').style.display=x==='menu'?'flex':'none';$('inv').style.display=x==='inv'?'flex':'none';$('end').style.display=(x==='dead'||x==='end')?'flex':'none';$('hud').style.display=(x==='play'||x==='inv')?'block':'none';$('touchUI').classList.toggle('on',x==='play');if(x!=='play'){joy.x=joy.y=0;touchRun=false;$('prompt').textContent='';$('eBtn').classList.remove('on')}$('bCont').hidden=!started;$('slotMenu').style.display=x==='slots'?'flex':'none';if(x==='menu'){$('cfg').hidden=true;$('mainMenu').hidden=false}}
+function setMode(x){mode=x;if(x!=='play')closeBag();$('overlay').style.display=(x==='menu'||x==='pause')?'flex':'none';$('overlay').classList.toggle('pause',x==='pause');$('inv').style.display=x==='inv'?'flex':'none';$('end').style.display=(x==='dead'||x==='end')?'flex':'none';$('hud').style.display=(x==='play'||x==='inv')?'block':'none';$('touchUI').classList.toggle('on',x==='play');if(x!=='play'){joy.x=joy.y=0;touchRun=false;$('prompt').textContent='';$('eBtn').classList.remove('on')}$('bCont').hidden=x!=='pause';$('bQuit').hidden=x!=='pause';$('bNew').hidden=x==='pause';$('ovTitle').textContent=x==='pause'?'PAUSA':'BACKROOMS';quitArm=false;$('bQuit').textContent='Volver al menú principal';$('slotMenu').style.display=x==='slots'?'flex':'none';if(x==='menu'||x==='pause'){$('cfg').hidden=true;$('mainMenu').hidden=false}}
 const lock=()=>{if(!isTouch)canvas.requestPointerLock()},fs=()=>{if(isTouch&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
-function newGame(slot){G=fresh(rndSeed());G.slot=slot;enterLevel(BK.first,true);started=true;pitch=0;exh=false;startAudio();lock();fs();const iv=LV.intro;
+function newGame(slot){resetHand();G=fresh(rndSeed());G.slot=slot;enterLevel(BK.first,true);started=true;pitch=0;exh=false;startAudio();lock();fs();const iv=LV.intro;
  if(!iv){setMode('play');save();return}
  setMode('intro');const t=$('introT'),i=$('intro');i.className='on';t.textContent=iv[0];
  setTimeout(()=>{i.className='on glitch';t.textContent=iv[1]||''},2200);
  setTimeout(()=>{i.className='';fall=1.2;setMode('play');save()},5200)}
-function cont(){resetWorld();startAudio();lock();fs();setMode('play')}
-function loadSlot(i,s){G=s.G;G.slot=i;G.sl=G.sl??100;G.deaths=G.deaths||[];enterLevel(G.level,true);started=true;pitch=0;fall=0;exh=false;startAudio();lock();fs();setMode('play')}
-function die(){const d={id:Date.now(),level:LV.id,x:G.x,z:G.z,items:[]};
+function cont(){startAudio();lock();fs();setMode('play')}
+function loadSlot(i,s){resetHand();G=s.G;G.slot=i;G.sl=G.sl??100;G.deaths=G.deaths||[];enterLevel(G.level,true);started=true;pitch=0;fall=0;exh=false;startAudio();lock();fs();setMode('play')}
+function die(){resetHand();const d={id:Date.now(),level:LV.id,x:G.x,z:G.z,items:[]};
  if(!cfg.keepInv){G.inv.forEach(s=>{if(s)for(let i=0;i<s.n;i++)d.items.push([s.id,s.k])});G.inv=Array(12).fill(null);G.deaths.push(d)}
  G.x=G.z=0;G.hp=G.th=G.hu=G.st=100;G.sa=Math.max(G.sa,50);sel=-1;save();
  document.exitPointerLock&&document.exitPointerLock();$('endT').textContent='HAS MUERTO';$('endP').textContent=cfg.keepInv?'Conservas tu inventario.':'Tus objetos y tu sangre quedan donde caíste.';$('bResp').hidden=false;setMode('dead')}
@@ -113,16 +139,17 @@ function finish(){const to=LV.exit&&LV.exit.to;setMode('intro');$('flash').class
  setTimeout(()=>{localStorage.removeItem('bk_save');started=false;document.exitPointerLock&&document.exitPointerLock();const e=(LV.exit&&LV.exit.endText)||['FIN','Continuará…'];$('endT').textContent=e[0];$('endP').textContent=e[1];setMode('end')},1400)}
 $('bNew').onclick=()=>openSlots('load');
 $('bCont').onclick=cont;
-$('bEnd').onclick=()=>{$('flash').classList.remove('on');$('bResp').hidden=true;if(!started){G=fresh(rndSeed());enterLevel(BK.first,true)}setMode('menu')};
+$('bEnd').onclick=()=>{$('flash').classList.remove('on');$('bResp').hidden=true;started=false;resetHand();G=fresh(rndSeed());enterLevel(BK.first,true);setMode('menu')};
+$('bQuit').onclick=()=>{if(!quitArm){quitArm=true;$('bQuit').textContent='¿Seguro? Se pierde lo no guardado';return}started=false;resetHand();G=fresh(rndSeed());enterLevel(BK.first,true);setMode('menu')};
 $('bResp').onclick=()=>{$('bResp').hidden=true;resetWorld();pitch=0;fall=0;startAudio();lock();setMode('play')};
 $('bSet').onclick=()=>{$('cfg').hidden=false;$('mainMenu').hidden=true};$('cBack').onclick=()=>{$('cfg').hidden=true;$('mainMenu').hidden=false};
 $('cSens').value=cfg.sens;$('cFov').value=cfg.fov;$('cQ').value=String(cfg.q);$('cVol').value=cfg.vol;$('cCalm').checked=cfg.calm;
 for(const[id,key,f]of[['cSens','sens',parseFloat],['cFov','fov',parseFloat],['cQ','q',parseFloat],['cVol','vol',parseFloat]])$(id).oninput=e=>{cfg[key]=f(e.target.value);saveCfg();resize();if(au)au.mst.gain.value=cfg.vol};
 $('cCalm').onchange=e=>{cfg.calm=e.target.checked;saveCfg()};$('cKeep').checked=cfg.keepInv;$('cKeep').onchange=e=>{cfg.keepInv=e.target.checked;saveCfg()};
-$('invClose').onclick=()=>toggleInv();$('bagBtn').addEventListener('touchstart',e=>{e.preventDefault();toggleInv()},{passive:false});
+$('invClose').onclick=()=>toggleInv();$('bagBtn').addEventListener('touchstart',e=>{e.preventDefault();toggleBag()},{passive:false});$('hpBtn').addEventListener('touchstart',e=>{e.preventDefault();toggleInv()},{passive:false});$('useHeld').addEventListener('touchstart',e=>{e.preventDefault();useHeld()},{passive:false});$('dropHeld').addEventListener('touchstart',e=>{e.preventDefault();dropHeld()},{passive:false});
 function toggleInv(){if(mode==='play'){setMode('inv');renderInv();document.exitPointerLock&&document.exitPointerLock()}else if(mode==='inv'){setMode('play');lock()}}
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas&&(mode==='play'||mode==='intro')&&!isTouch){save();setMode('menu')}});
-$('pauseBtn').addEventListener('touchstart',e=>{e.preventDefault();save();document.fullscreenElement&&document.exitFullscreen().catch(()=>{});setMode('menu')},{passive:false});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas&&mode==='play'&&!isTouch)setMode('pause')});
+$('pauseBtn').addEventListener('touchstart',e=>{e.preventDefault();setMode('pause')},{passive:false});
 
 // ---------- Espacios de guardado (el progreso se guarda al dormir en el suelo) ----------
 const SLOTS=10,slotKey=i=>'bk_slot_'+i,readSlot=i=>{try{return JSON.parse(localStorage.getItem(slotKey(i)))}catch(e){return null}};
@@ -131,10 +158,10 @@ function saveSlot(i){G.slot=i;const lv=LEVELS[G.level];localStorage.setItem(slot
 function openSlots(ctx){slotCtx=ctx;pend=delp=-1;renderSlots();setMode('slots')}
 function renderSlots(){const c=$('slotList');c.innerHTML='';const sv=slotCtx==='save';
  $('slotTitle').textContent=sv?'DORMIR · ELEGIR ESPACIO':'ELEGIR PARTIDA';
- $('slotNote').textContent=sv?'Dormirás en el suelo. Se guardan tu inventario, nivel y progreso. Elige un espacio vacío o reemplaza uno.':started?'Aviso: el progreso no guardado de la partida actual se perderá.':'El progreso solo se guarda al dormir (Tab → Dormir ahora).';
+ $('slotNote').textContent=sv?'Dormirás en el suelo. Se guardan tu inventario, nivel y progreso. Elige un espacio vacío o reemplaza uno.':started?'Aviso: el progreso no guardado de la partida actual se perderá.':'El progreso solo se guarda al dormir (Tab, Dormir ahora).';
  for(let i=0;i<SLOTS;i++){const s=readSlot(i),d=document.createElement('div');d.className='srow'+(sv&&G.slot===i?' cur':'')+(pend===i?' pend':'');
-  d.innerHTML=`<b>${i+1}</b><span>`+(s?`${s.lvl}<br><small>${fmt(s.G.t)} jugados · ${new Date(s.date).toLocaleDateString()} · ${s.G.inv.filter(Boolean).length}/12 objetos</small>`:'<i>Vacío</i>')+(pend===i?'<br><em>¿Reemplazar? Pulsa de nuevo</em>':'')+(delp===i?'<br><em>¿Borrar? Pulsa ✕ de nuevo</em>':'')+'</span>';
-  if(s&&!sv){const x=document.createElement('button');x.textContent='✕';x.onclick=e=>{e.stopPropagation();if(delp===i){localStorage.removeItem(slotKey(i));delp=-1}else delp=i;renderSlots()};d.appendChild(x)}
+  d.innerHTML=`<b>${i+1}</b><span>`+(s?`${s.lvl}<br><small>${fmt(s.G.t)} jugados · ${new Date(s.date).toLocaleDateString()} · ${s.G.inv.filter(Boolean).length}/12 objetos</small>`:'<i>Vacío</i>')+(pend===i?'<br><em>¿Reemplazar? Pulsa de nuevo</em>':'')+(delp===i?'<br><em>¿Borrar? Pulsa Borrar de nuevo</em>':'')+'</span>';
+  if(s&&!sv){const x=document.createElement('button');x.textContent='Borrar';x.onclick=e=>{e.stopPropagation();if(delp===i){localStorage.removeItem(slotKey(i));delp=-1}else delp=i;renderSlots()};d.appendChild(x)}
   d.onclick=()=>slotPick(i);c.appendChild(d)}}
 function slotPick(i){const s=readSlot(i);
  if(slotCtx==='save'){if(s&&pend!==i){pend=i;renderSlots();return}return doSleep(i)}
@@ -158,8 +185,10 @@ $('eBtn').addEventListener('touchstart',e=>{e.preventDefault();interact()},{pass
 
 // ---------- Controles ----------
 const keys={};let exh=false,fall=0;
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Tab'){e.preventDefault();toggleInv()}if(e.code==='KeyE')interact();if(e.code==='F3'){e.preventDefault();dev=!dev;$('dev').style.display=dev?'block':'none'}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Tab'){e.preventDefault();toggleInv()}if(mode==='play'){if(e.code==='KeyB')toggleBag();if(e.code==='KeyG')dropHeld();if(bagOpen){const q={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11}[e.code];if(q!==undefined){bagSel=q;renderBag()}}}if(e.code==='KeyE'){if(bagOpen)equip(bagSel);else interact()}if(e.code==='F3'){e.preventDefault();dev=!dev;$('dev').style.display=dev?'block':'none'}});
 addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('mousedown',e=>{if(mode!=='play'||e.button!==0||isTouch)return;if(document.pointerLockElement!==canvas){lock();return}if(bagOpen)equip(bagSel);else if(held>=0)useHeld()});
+addEventListener('wheel',e=>{if(mode==='play'&&bagOpen){bagSel=m(bagSel+(e.deltaY>0?1:-1),12);renderBag()}},{passive:true});
 document.addEventListener('mousemove',e=>{if(mode!=='play'||isTouch)return;G.yaw-=e.movementX*.0022*cfg.sens;pitch=clamp(pitch-e.movementY*.0022*cfg.sens,-1.45,1.45)});
 let joyId=null,lookId=null,jx=0,jy=0,lx=0,ly=0;const jb=$('joyBase'),jk=$('joyKnob'),JR=50;
 canvas.addEventListener('touchstart',e=>{e.preventDefault();if(mode!=='play')return;for(const t of e.changedTouches){if(t.clientX<innerWidth/2&&joyId===null){joyId=t.identifier;jx=t.clientX;jy=t.clientY;jb.style.left=jx+'px';jb.style.top=jy+'px';jk.style.transform='translate(0,0)';jb.classList.add('show')}else if(t.clientX>=innerWidth/2&&lookId===null){lookId=t.identifier;lx=t.clientX;ly=t.clientY}}},{passive:false});
@@ -177,7 +206,7 @@ function drone(dt,t){const v=1.1;dr.x+=DX[dr.d]*v*dt;dr.z+=DZ[dr.d]*v*dt;
  const ix=Math.round(dr.x/16)*16,iz=Math.round(dr.z/16)*16,key=ix+','+iz;
  if(Math.hypot(dr.x-ix,dr.z-iz)<.2&&dr.last!==key){dr.last=key;dr.x=ix;dr.z=iz;const r=hash(ix,iz,9,G.seed);dr.d=(dr.d+(r<.35?0:r<.7?1:3))%4}
  const tg=Math.atan2(-DX[dr.d],-DZ[dr.d]),df=((tg-dr.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;dr.yaw+=df*Math.min(1,dt*1.2)}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1),t=now/1000;last=now;fps+=(1/dt-fps)*.05;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1),t=now/1000;last=now;fps+=(1/dt-fps)*.05;R.info.reset();
  if(isMenu()){drone(dt,t);ensure()}else{C.x=G.x;C.z=G.z}
  if(queue.length)buildQ();if(dirty&&!isNaN(pcx)){gather();dirty=false}
  if(mode==='play'){G.t+=dt;
@@ -203,10 +232,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  if(isMenu()){const sw=Math.sin(t*.25)*.6,px=-DZ[dr.d],pz=DX[dr.d];cam.position.set(dr.x+px*sw,1.6+Math.sin(t*.9)*.02,dr.z+pz*sw);cam.rotation.set(Math.sin(t*.21)*.04,dr.yaw+Math.sin(t*.3)*.22,0,'YXZ')}
  else{const w=Math.pow(1-G.sa/100,2);cam.position.set(G.x,1.6+(cfg.calm?0:Math.sin(bob)*.03)+Math.max(fall,0)*2,G.z);cam.rotation.set(pitch,G.yaw,Math.sin(t*.7)*w*.04,'YXZ');
   if(G.sa<50){cam.fov=cfg.fov+Math.sin(t*.5)*(50-G.sa)*.06;cam.updateProjectionMatrix()}$('vig').style.opacity=.7+w*.3}
- floor.position.x=ceil.position.x=Math.round(C.x/2)*2;floor.position.z=ceil.position.z=Math.round(C.z/2)*2;
+ floor.position.x=ceil.position.x=Math.round(C.x/4)*4;floor.position.z=ceil.position.z=Math.round(C.z/4)*4;
  if(mode==='play'||mode==='inv'){$('bHp').style.width=G.hp+'%';$('bTh').style.width=G.th+'%';$('bHu').style.width=G.hu+'%';$('bSa').style.width=G.sa+'%';$('bSt').style.width=G.st+'%';$('stamL').style.opacity=G.st<99?1:0}
  if(dev)$('dev').textContent=`${G.level} seed ${G.seed}\nx ${G.x.toFixed(1)} z ${G.z.toFixed(1)}\nsector ${pcx},${pcz} (${chunks.size})\nexit ${G.exit?G.exit.x+','+G.exit.z:'-'}\nvis ${G.vis.length}\nfps ${fps.toFixed(0)}  calls ${R.info.render.calls}`;
- R.render(scene,cam)}
+ R.clear();R.render(scene,cam);if(mode==='play'||mode==='pause'){R.clearDepth();updateHand(mode==='play'?dt:0);R.render(hand,cam)}}
 
 // ---------- Instalación como app ----------
 const ib=$('install');let def=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();def=e;ib.hidden=false});
@@ -215,18 +244,18 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!(matchMedia('(display-mode: s
 
 // ---------- API pública para niveles, objetos y props ----------
 const api={THREE,scene,S,H,CH,T,m,clamp,hash,tex,grain,phong,blocked,toast,oddSound,rebuildFar,
- get G(){return G},say:t=>{$('idesc').textContent=t},
+ get G(){return G},say:t=>toast(t,7000),
  sanity:d=>{G.sa=clamp(G.sa+d,0,100)},stat:(k,d)=>{G[k]=clamp(G[k]+d,0,100)},
  flag:(k,v)=>v===undefined?G.flags[k]:(G.flags[k]=v),
  farExit:(a,b)=>{const an=hash(G.seed,1,2,3)*6.2832,d=a+hash(G.seed,4,5,6)*(b-a);const ex=Math.round((G.x/S+Math.cos(an)*d)/4)*4;let ez=Math.round(G.z/S+Math.sin(an)*d);if(m(ez,4)===0)ez++;return{x:ex*S-S/2,z:ez*S,r:1}}};
 function enterLevel(id,keep){if(!LEVELS[id])id=BK.first;if(LV&&LV.onLeave)LV.onLeave(api);LV=LEVELS[id];G.level=id;G.deaths=G.deaths||[];evT={};
  if(!keep){G.x=G.z=0;G.exit=null;G.vis=[]}
- const x=LV.cache||(LV.cache=LV.textures(api));wallMat.map=x.wall;floor.material.map=x.floor;ceil.material.map=x.ceil;[wallMat,floor.material,ceil.material].forEach(q=>q.needsUpdate=true);
+ const x=LV.cache||(LV.cache=LV.textures(api));[[wallMat,'wall'],[floor.material,'floor'],[ceil.material,'ceil']].forEach(([mt,k])=>{mt.map=x[k];mt.bumpMap=x[k+'Bump']||null;mt.bumpScale=x.bumpScale?x.bumpScale[k]:1;mt.needsUpdate=true});
  scene.fog.color.setHex(LV.fog.color);scene.fog.density=LV.fog.density;R.setClearColor(LV.fog.color);amb.color.setHex(LV.ambient.color);amb.intensity=LV.ambient.intensity;
  litMat.color.setHex(LV.panelColor||0xfffbd0);pool.forEach(o=>o.l.color.setHex(LV.lightColor||0xfff2b0));
  $('lvlT').textContent=LV.name.toUpperCase();$('lvlS').textContent=LV.sub||'';resetWorld();LV.onEnter&&LV.onEnter(api)}
 BK.api=api;
-BK.registerItem=o=>{ITEMS[o.id]={id:o.id,n:o.name,i:o.icon,c:o.color,d:o.desc,cat:o.cat,max:o.max||1,e:o.effects,use:o.use}};
+BK.registerItem=o=>{ITEMS[o.id]={id:o.id,n:o.name,i:o.icon,c:o.color,d:o.desc,cat:o.cat,max:o.max||1,e:o.effects,use:o.use,model:o.model,flat:o.flat,tilt:o.handTilt,hs:o.handScale}};
 BK.registerProp=o=>{PROPS[o.id]=o};
 BK.registerLevel=o=>{LEVELS[o.id]=o;if(!BK.first)BK.first=o.id};
 // Generador de laberinto reutilizable (conectividad garantizada)
@@ -238,5 +267,6 @@ BK.gen={maze:o=>(cx,cz,hh,{S,CH,m})=>{const W=[],P=[],L=[],PR=[];
   if(hh(x,z,3)<o.light)L.push([px,pz,hh(x,z,4)<o.dead]);
   (o.props||[]).forEach((q,i)=>{if(hh(x,z,20+i)<q.p)PR.push({id:q.id,x:px+.9,z:pz+.9})})}
  return{walls:W,pillars:P,lights:L,props:PR}}};
-BK.start=()=>{G=fresh(rndSeed());enterLevel(BK.first,true);setMode('menu');requestAnimationFrame(loop)};
+BK.dbg={newGame:s=>newGame(s),get G(){return G},get mode(){return mode},bag:()=>toggleBag(),eq:i=>equip(i),use:()=>useHeld(),drop:()=>dropHeld()};
+BK.start=()=>{if(!BK.first||!LEVELS[BK.first]){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:99;background:#000;color:#d9c86a;padding:2em;font:16px monospace">No se ha cargado ningún nivel. Sube <b>todos</b> los archivos juntos al repositorio (index.html, main.js, textures.js, models.js, items.js, level0.js, level1.js, style.css, sw.js...) y recarga con Ctrl+Shift+R.</div>');return}G=fresh(rndSeed());enterLevel(BK.first,true);setMode('menu');requestAnimationFrame(loop)};
 })();
