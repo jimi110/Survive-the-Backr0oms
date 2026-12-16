@@ -1,7 +1,7 @@
 // Service worker: permite usar el juego sin conexión tras la primera visita.
 // Archivos propios: primero red (siempre ves la última versión), caché si no hay conexión.
-const CACHE = 'backrooms-v9';
-const LOCAL = ['./', 'index.html', 'style.css', 'main.js', 'textures.js', 'models.js', 'items.js', 'level0.js', 'level1.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'backrooms-v10';
+const LOCAL = ['./', 'index.html', 'style.css', 'main.js', 'textures.js', 'models.js', 'items.js', 'level0.js', 'level1.js', 'mapa.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   // Si falta algún archivo, no se rompe la instalación

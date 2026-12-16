@@ -21,3 +21,5 @@
 **Inventario**: B saca la bolsa de cuero; con ella en la mano eliges un objeto (rueda, 1-9, clic o E) y pasa a tu mano; clic para usarlo (beber, comer, curarse, leer) y G para soltarlo. Tab abre el menú de estado (salud, sueño y dormir).
 
 Los iconos de objeto del inventario se generan solos como una foto del modelo 3D (no hace falta icono). En la pausa solo salen Continuar, Ajustes y Volver al menú principal.
+
+**Generador a medida**: `generate(cx,cz,hh,api)` devuelve `{walls,pillars,lights,props}`: paredes `[x,z,vertical,longitud?]`, pilares `[x,z,tamaño?]`, luces `[x,z,apagada,cuadrada,roja]`. El Nivel 0 usa bloques de 16 m con pasillos de 2,4 m (mira `level0.js`). La salida puede indicar `len` para su longitud.

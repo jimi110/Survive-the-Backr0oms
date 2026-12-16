@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCHIVO CARTOGRÁFICO DE LOS BACKROOMS // BASE DE DATOS LIMINAL</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y ESTÉTICA RETRO DE ARCHIVO (AÑOS 90 / 2000)
+       ========================================================================== */
+    :root {
+      --bg-void: #0d0d0b;
+      --bg-panel: #151410;
+      --bg-card: #1d1b15;
+      --bg-card-hover: #25231b;
+      --bg-input: #0f0e0b;
+      --bg-badge: #242117;
+
+      /* Paleta fluorescente / papel tapiz amarillento apagado */
+      --wallpaper-yellow: #d8c97e;
+      --wallpaper-amber: #b89e48;
+      --wallpaper-dim: #7c6f42;
+      --text-main: #eae4d3;
+      --text-muted: #a69f8c;
+      --text-dim: #736d5d;
+
+      /* Colores de continuidades y estados */
+      --canon-wikidot: #78b87a;
+      --canon-fandom: #6aa6d8;
+      --canon-special: #e09f45;
+      --canon-uncertain: #d46a6a;
+      --canon-other: #b388d9;
+
+      /* Bordes, sombras y geometría */
+      --border-subtle: #322f24;
+      --border-strong: #57513c;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.65);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Tipografía */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "Consolas", "Lucida Console", "Courier New", monospace;
+
+      --header-height: 58px;
+      --drawer-width: 490px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. BARRA SUPERIOR COMPACTA Y CONTROLES PRINCIPALES
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--wallpaper-amber);
+      background: rgba(216, 201, 126, 0.1);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--wallpaper-yellow);
+      font-family: var(--font-mono);
+      font-weight: bold;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--wallpaper-yellow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 210px;
+      height: 34px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 0 28px 0 10px;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--wallpaper-yellow);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 4px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 11px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--wallpaper-amber);
+    }
+
+    .btn.active {
+      background-color: rgba(216, 201, 126, 0.16);
+      border-color: var(--wallpaper-yellow);
+      color: var(--wallpaper-yellow);
+    }
+
+    .btn-primary {
+      background-color: rgba(216, 201, 126, 0.14);
+      border-color: var(--wallpaper-amber);
+      color: var(--wallpaper-yellow);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background-color: rgba(216, 201, 126, 0.24);
+    }
+
+    /* Menú desplegable de opciones, filtros y leyenda */
+    .options-wrapper {
+      position: relative;
+    }
+
+    .options-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 330px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 60;
+    }
+
+    .options-popover.open {
+      display: flex;
+    }
+
+    .opt-section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--wallpaper-yellow);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .opt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .opt-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .opt-select {
+      width: 100%;
+      height: 32px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 12.5px;
+      padding: 0 8px;
+      outline: none;
+    }
+
+    .opt-select:focus {
+      border-color: var(--wallpaper-yellow);
+    }
+
+    .opt-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-line {
+      width: 28px;
+      height: 0;
+      border-top: 2.5px solid var(--canon-wikidot);
+      flex-shrink: 0;
+    }
+
+    .legend-line.fandom {
+      border-top-style: dashed;
+      border-top-color: var(--canon-fandom);
+    }
+
+    .legend-line.special {
+      border-top-style: dotted;
+      border-top-color: var(--canon-special);
+    }
+
+    .legend-line.uncertain {
+      border-top-style: dashed;
+      border-top-color: var(--canon-uncertain);
+    }
+
+    /* ==========================================================================
+       3. LIENZO INTERACTIVO DEL MAPA CONCEPTUAL (PAN, ZOOM, SVG + TARJETAS)
+       ========================================================================== */
+    .workspace {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - var(--header-height));
+      overflow: hidden;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(216, 201, 126, 0.05) 0%, transparent 65%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .workspace.grabbing {
+      cursor: grabbing;
+    }
+
+    .map-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3200px;
+      height: 2400px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .connections-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3200px;
+      height: 2400px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .conn-group {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .conn-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18px;
+    }
+
+    .conn-path {
+      fill: none;
+      stroke-width: 2.3px;
+      transition: stroke-width 0.15s ease, opacity 0.2s ease, filter 0.15s ease;
+    }
+
+    .conn-group:hover .conn-path,
+    .conn-group.selected .conn-path {
+      stroke-width: 4px;
+      filter: drop-shadow(0 0 6px rgba(216, 201, 126, 0.7));
+    }
+
+    .conn-label-bg {
+      fill: #14130f;
+      stroke: #403b2c;
+      stroke-width: 1px;
+      rx: 3px;
+      ry: 3px;
+    }
+
+    .conn-label-text {
+      fill: #cfc8b4;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .conn-group.selected .conn-label-bg {
+      stroke: var(--wallpaper-yellow);
+      fill: #242116;
+    }
+
+    .conn-group.selected .conn-label-text {
+      fill: var(--wallpaper-yellow);
+      font-weight: 700;
+    }
+
+    .conn-group.dimmed {
+      opacity: 0.14;
+    }
+
+    /* ==========================================================================
+       4. TARJETAS DE NIVELES EN EL MAPA
+       ========================================================================== */
+    .node-card {
+      position: absolute;
+      width: 236px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease, background-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .node-card:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--wallpaper-amber);
+      z-index: 15;
+    }
+
+    .node-card.center-node {
+      width: 272px;
+      background: linear-gradient(180deg, #282417 0%, #1b1912 100%);
+      border: 2px solid var(--wallpaper-yellow);
+      box-shadow: 0 0 28px rgba(216, 201, 126, 0.2), var(--shadow-card);
+      z-index: 10;
+    }
+
+    .node-card.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--wallpaper-yellow), 0 12px 30px rgba(0, 0, 0, 0.85);
+      z-index: 20;
+    }
+
+    .node-card.dimmed {
+      opacity: 0.22;
+    }
+
+    .node-card.hidden-by-filter {
+      display: none;
+    }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--wallpaper-yellow);
+      letter-spacing: 0.04em;
+    }
+
+    .canon-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid currentColor;
+      background-color: rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .canon-WIKIDOT { color: var(--canon-wikidot); }
+    .canon-FANDOM { color: var(--canon-fandom); }
+    .canon-REVISITED { color: var(--canon-other); }
+    .canon-OTRA { color: var(--canon-special); }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .node-summary {
+      font-size: 11.8px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .node-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .class-tag {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       5. CONTROLES FLOTANTES DE ZOOM Y NAVEGACIÓN INFERIOR
+       ========================================================================== */
+    .floating-controls {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      border-color: var(--wallpaper-yellow);
+      color: var(--wallpaper-yellow);
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .status-hint {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background-color: rgba(21, 20, 16, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       6. PANEL LATERAL DE INFORMACIÓN DETALLADA (INSPECTOR)
+       ========================================================================== */
+    .inspector-drawer {
+      position: fixed;
+      top: var(--header-height);
+      right: 0;
+      width: var(--drawer-width);
+      max-width: 100vw;
+      height: calc(100vh - var(--header-height));
+      background-color: var(--bg-panel);
+      border-left: 1.5px solid var(--border-strong);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 45;
+    }
+
+    .inspector-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      background-color: #191812;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .drawer-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .drawer-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--wallpaper-yellow);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .drawer-aliases {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      border-color: var(--wallpaper-yellow);
+      color: var(--wallpaper-yellow);
+    }
+
+    /* Bloque destacado de Descripción General del nivel */
+    .level-overview-box {
+      background-color: rgba(216, 201, 126, 0.08);
+      border: 1px solid rgba(216, 201, 126, 0.32);
+      border-left: 3px solid var(--wallpaper-yellow);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .level-overview-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--wallpaper-yellow);
+      margin-bottom: 3px;
+    }
+
+    /* Pestañas de navegación del panel */
+    .drawer-tabs {
+      display: flex;
+      overflow-x: auto;
+      background-color: #12110d;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 0 8px;
+      gap: 2px;
+      flex-shrink: 0;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      padding: 9px 11px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--wallpaper-yellow);
+      border-bottom-color: var(--wallpaper-yellow);
+    }
+
+    /* Contenido desplazable del panel */
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-card-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--wallpaper-yellow);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 5px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 6px 10px;
+      font-size: 13px;
+    }
+
+    .kv-key {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kv-val {
+      color: var(--text-main);
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--wallpaper-amber);
+    }
+
+    .field-text {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .sub-item-box {
+      background-color: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--wallpaper-amber);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .badge-mini {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background-color: var(--bg-badge);
+      border: 1px solid var(--border-strong);
+      color: var(--wallpaper-yellow);
+    }
+
+    .route-jump-btn {
+      align-self: flex-start;
+      margin-top: 4px;
+      padding: 4px 9px;
+      background-color: rgba(216, 201, 126, 0.12);
+      border: 1px solid var(--wallpaper-amber);
+      border-radius: var(--radius-sm);
+      color: var(--wallpaper-yellow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .route-jump-btn:hover {
+      background-color: rgba(216, 201, 126, 0.24);
+    }
+
+    .source-link {
+      color: var(--canon-fandom);
+      text-decoration: underline;
+      word-break: break-all;
+      font-size: 12.5px;
+    }
+
+    .visual-schematic {
+      background-color: #100f0c;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .visual-schematic svg {
+      width: 100%;
+      max-height: 150px;
+      border-radius: 3px;
+    }
+
+    .visual-caption {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       7. MODAL JSON Y NOTIFICACIÓN TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 260px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #232015;
+      border: 1px solid var(--wallpaper-yellow);
+      color: var(--wallpaper-yellow);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       8. ADAPTACIÓN RESPONSIVA (MÓVIL Y TABLET)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .brand-sub {
+        display: none;
+      }
+      .search-box input {
+        width: 140px;
+      }
+      .btn-label-hide-mobile {
+        display: none;
+      }
+      .inspector-drawer {
+        width: 100vw;
+      }
+      .status-hint {
+        display: none;
+      }
+      .kv-grid {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;top:10px;right:10px;z-index:99999;background:#151410;color:#d8c97e;border:1px solid #57513c;padding:8px 14px;font:13px monospace;text-decoration:none;letter-spacing:.1em">VOLVER AL JUEGO</a>
+  <!-- ========================================================================
+       CABECERA DE NAVEGACIÓN Y BÚSQUEDA
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">BR//0</div>
+      <div class="brand-text">
+        <span class="brand-title">ARCHIVO CARTOGRÁFICO BACKROOMS</span>
+        <span class="brand-sub">Terminal M.E.G. · Base de Datos Liminal Offline</span>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar nivel o apodo..." autocomplete="off" />
+        <button type="button" class="search-clear" id="searchClear" title="Limpiar búsqueda">✕</button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnCenterZero" title="Centrar vista en Level 0">
+        ⌖ <span class="btn-label-hide-mobile">Level 0</span>
+      </button>
+
+      <button type="button" class="btn" id="btnResetOrder" title="Restaurar el orden original de las tarjetas">
+        ↺ <span class="btn-label-hide-mobile">Ordenar</span>
+      </button>
+
+      <div class="options-wrapper">
+        <button type="button" class="btn" id="btnToggleOptions" title="Filtros, leyenda y herramientas">
+          ☰ <span class="btn-label-hide-mobile">Opciones</span>
+        </button>
+
+        <div class="options-popover" id="optionsPopover">
+          <div>
+            <div class="opt-section-title">Filtros del Mapa</div>
+            <div class="opt-row" style="margin-bottom:8px;">
+              <label class="opt-label" for="filterContinuity">Continuidad / Wiki:</label>
+              <select id="filterContinuity" class="opt-select">
+                <option value="ALL">Todas las continuidades</option>
+                <option value="WIKIDOT">Solo Wikidot (Canon Principal)</option>
+                <option value="FANDOM">Solo Backrooms Fandom</option>
+                <option value="REVISITED">Backrooms Revisited</option>
+                <option value="OTRA">Otras continuidades / Legado</option>
+              </select>
+            </div>
+            <div class="opt-row" style="margin-bottom:8px;">
+              <label class="opt-label" for="filterDifficulty">Clase de Supervivencia:</label>
+              <select id="filterDifficulty" class="opt-select">
+                <option value="ALL">Todas las dificultades</option>
+                <option value="SAFE">Seguras / Habitables (Clase 0 - 1)</option>
+                <option value="MODERATE">Moderadas / Inestables (Clase 2 - 3)</option>
+                <option value="DANGER">Peligrosas / Mortales (Clase 4 - 5 / Deadzone)</option>
+                <option value="UNKNOWN">Indeterminadas / Misteriosas</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label class="opt-label" for="filterConnType">Tipo de Conexión:</label>
+              <select id="filterConnType" class="opt-select">
+                <option value="ALL">Todas las conexiones</option>
+                <option value="wikidot">Confirmadas en Wikidot</option>
+                <option value="fandom">Documentadas en Fandom</option>
+                <option value="special">Condición especial</option>
+                <option value="uncertain">Inciertas / Discutidas</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Visualización</div>
+            <div class="opt-btn-grid">
+              <button type="button" class="btn active" id="btnToggleLines">Líneas: ON</button>
+              <button type="button" class="btn" id="btnOnlyConnected">Solo vecinos: OFF</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Leyenda de Conexiones</div>
+            <div class="legend-list">
+              <div class="legend-item"><span class="legend-line"></span> Confirmada en Wikidot</div>
+              <div class="legend-item"><span class="legend-line fandom"></span> Documentada en Fandom</div>
+              <div class="legend-item"><span class="legend-line special"></span> Condición especial / Anómala</div>
+              <div class="legend-item"><span class="legend-line uncertain"></span> Incierta / Discutida / Legado</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="opt-section-title">Archivo y Escalabilidad</div>
+            <div class="opt-btn-grid">
+              <button type="button" class="btn" id="btnOpenJson">Datos JSON</button>
+              <button type="button" class="btn btn-primary" id="btnDownloadHtml">Bajar HTML</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       LIENZO PRINCIPAL DEL MAPA INTERACTIVO
+       ======================================================================== -->
+  <main class="workspace" id="workspace">
+    <div class="map-stage" id="mapStage">
+      <svg class="connections-layer" id="connectionsLayer" width="3200" height="2400"></svg>
+      <div id="nodesContainer"></div>
+    </div>
+  </main>
+
+  <!-- Controles de zoom -->
+  <div class="floating-controls">
+    <button type="button" class="zoom-btn" id="btnZoomOut" title="Alejar">−</button>
+    <span class="zoom-readout" id="zoomReadout">95%</span>
+    <button type="button" class="zoom-btn" id="btnZoomIn" title="Acercar">+</button>
+  </div>
+
+  <div class="status-hint">Arrastra tarjetas para ordenar (se guarda automático) · Clic en tarjeta o línea para inspeccionar</div>
+
+  <!-- ========================================================================
+       PANEL LATERAL DE INSPECCIÓN DE NIVELES Y CONEXIONES
+       ======================================================================== -->
+  <aside class="inspector-drawer" id="inspectorDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-header-top">
+        <div class="drawer-title-group">
+          <div class="drawer-code" id="drawerCode">LEVEL 0</div>
+          <h2 class="drawer-title" id="drawerTitle">The Lobby</h2>
+          <div class="drawer-aliases" id="drawerAliases"></div>
+        </div>
+        <button type="button" class="close-btn" id="btnCloseDrawer" title="Cerrar ficha">✕</button>
+      </div>
+      <div class="level-overview-box" id="drawerOverviewBox">
+        <span class="level-overview-label" id="drawerOverviewLabel">Descripción General del Nivel</span>
+        <div id="drawerOverviewText"></div>
+      </div>
+    </div>
+
+    <nav class="drawer-tabs" id="drawerTabs"></nav>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ========================================================================
+       MODAL DE EXPORTACIÓN / IMPORTACIÓN JSON
+       ======================================================================== -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-family:var(--font-mono); color:var(--wallpaper-yellow);">BASE DE DATOS CARTÓGRAFICA (JSON)</strong>
+        <button type="button" class="close-btn" id="btnCloseJson">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted);">
+        Puedes copiar esta estructura para respaldar tus niveles o pegar una versión ampliada para actualizar el mapa en tiempo real.
+      </p>
+      <textarea id="jsonTextarea" spellcheck="false"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" id="btnCopyJson">Copiar JSON</button>
+        <button type="button" class="btn btn-primary" id="btnImportJson">Aplicar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       BASE DE DATOS DOCUMENTAL Y LÓGICA INTERACTIVA
+       ======================================================================== -->
+  <script>
+    /**
+     * BASE DE DATOS VERIFICADA DE LOS BACKROOMS
+     * Separación estricta de continuidades (WIKIDOT, FANDOM, REVISITED, OTRA).
+     */
+    const BACKROOMS_DB = {
+      meta: {
+        version: "2.1-OFFLINE",
+        primaryCanon: "WIKIDOT"
+      },
+      levels: [
+        {
+          id: "lvl-0",
+          isCenter: true,
+          x: 1460,
+          y: 1080,
+          continuity: "WIKIDOT",
+          difficultyCategory: "SAFE",
+          visualType: "level0",
+          overview: "Punto de entrada principal de los Backrooms: una extensión aparentemente infinita de habitaciones vacías de oficina de los años 90 con papel tapiz amarillo húmedo, alfombra mojada y zumbido constante de luces fluorescentes.",
+          identification: {
+            number: "Level 0",
+            name: "The Lobby / Threshold",
+            aliases: "El Vestíbulo, El Umbral, The Yellow Rooms",
+            continuityLabel: "Backrooms Wikidot (Canon Principal) / Presente en todas las wikis",
+            survivalClass: "Clase 1 (Wikidot: Seguro, Asegurado, Devoid of Entities)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Habitaciones conectadas de forma no euclidiana con paredes cubiertas de papel tapiz amarillo monocromático con patrones geométricos repetitivos, moqueta húmeda de olor penetrante y falsos techos con paneles acústicos.",
+            architecture: "Distribución laberíntica e incoherente sin planos lógicos. Las salas carecen de muebles, ventanas o puertas exteriores normales; caminar en línea recta puede devolver al explorador al punto de partida.",
+            lighting: "Iluminación fluorescente empotrada en el techo que emite un zumbido eléctrico continuo y ensordecedor (aprox. 60 Hz). Algunas bombillas parpadean o fallan brevemente.",
+            climate: "Temperatura templada pero estancada; humedad ambiental elevada debido al líquido no identificado que empapa la alfombra.",
+            sounds: "Zumbido incesante de los tubos fluorescentes, pasos amortiguados por la alfombra húmeda y ocasionales ruidos lejanos sin fuente identificable.",
+            anomalies: "Aislamiento sensorial y espacial extremo: dos personas que entren juntas suelen separarse instantáneamente y no pueden encontrarse dentro del nivel. Las brújulas y GPS fallan por completo.",
+            specialFeatures: "El líquido de la alfombra no es agua pura y resulta nocivo si se ingiere. El espacio se reconfigura cuando no se observa directamente.",
+            variations: "En algunas zonas aparecen paredes ligeramente descoloridas, enchufes eléctricos aislados o secciones con parpadeo severo que conducen a Level 1 o subniveles."
+          },
+          entities: {
+            summary: "En el canon actual de Wikidot, Level 0 está completamente desprovisto de entidades confirmadas (Devoid of Entities), siendo el aislamiento psicológico el mayor peligro.",
+            list: [
+              {
+                name: "Ausencia de entidades (Wikidot)",
+                danger: "Nulo (biológico) / Alto (psicológico)",
+                frequency: "Inexistente en registros verificados",
+                description: "No se ha confirmado la presencia de criaturas ni de otros humanos dentro de Level 0 en la continuidad de Wikidot.",
+                behavior: "N/A. Cualquier sonido de voces o pasos escuchado en el nivel se atribuye a alucinaciones auditivas causadas por la privación sensorial y el zumbido fluorescente.",
+                warning: "Si crees ver o escuchar a otra persona en Level 0, no la sigas: es casi con seguridad una alucinación."
+              },
+              {
+                name: "Variante Fandom / Legado (Hounds, Bacteria, Facelings)",
+                danger: "Moderado a Alto (solo en continuidades alternativas)",
+                frequency: "Rara",
+                description: "En versiones antiguas o en la wiki de Fandom se mencionan avistamientos aislados de Hounds o la entidad 'Bacteria' (popularizada por Kane Pixels).",
+                behavior: "Hostil al detectar movimiento o ruido.",
+                warning: "Dato perteneciente a continuidades externas a Wikidot; no mezclar con la documentación oficial del M.E.G. en Wikidot."
+              }
+            ]
+          },
+          objects: {
+            summary: "Prácticamente no existen recursos naturales en Level 0. Solo se encuentran objetos perdidos por antiguos exploradores antes de desaparecer.",
+            items: [
+              { name: "Agua de Almendras (Almond Water)", category: "Recurso / Bebida", condition: "Muy escasa; ocasionalmente hallada en botellas abandonadas.", danger: "Seguro si está sellada; vital para la cordura." },
+              { name: "Fluido de la alfombra", category: "Sustancia ambiental", condition: "Omnipresente en el suelo.", danger: "Peligroso: no apto para el consumo humano." },
+              { name: "Restos de equipo de exploradores", category: "Materiales varios", condition: "Aparición aleatoria y muy infrecuente.", danger: "Variable." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 1 (Wikidot)",
+            generalSafety: "Físicamente estable sin amenazas hostiles confirmadas, pero psicológicamente devastador por la desorientación y el hambre/deshidratación.",
+            stability: "Espacialmente no euclidiano; estructuralmente sólido salvo puntos específicos de no-clipping.",
+            mainRisks: "Deshidratación, inanición, agotamiento mental, alucinaciones auditivas/visuales y pérdida absoluta de orientación.",
+            recommendations: "Mantener la calma, racionar agua y comida propias, no beber el líquido de la alfombra y buscar paredes con parpadeo anómalo o puertas hacia The Manila Room.",
+            coloniesPossible: "No. Debido al efecto de aislamiento espacial que impide que dos individuos coincidan en el mismo espacio, es imposible fundar bases o colonias."
+          },
+          communities: {
+            summary: "No existen comunidades, puestos avanzados ni organizaciones establecidas dentro de Level 0 debido a su propiedad de aislamiento total.",
+            groups: []
+          },
+          entries: [
+            { origin: "La Realidad (Frontrooms)", method: "No-clipping accidental", conditions: "Atravesar límites físicos de la realidad de forma involuntaria.", probability: "Principal vía de llegada a los Backrooms." },
+            { origin: "Level 283 / Otros niveles", method: "Puertas específicas o fallos espaciales", conditions: "Documentado en rutas de retorno anómalas.", probability: "Rara." }
+          ],
+          exits: [
+            { targetId: "lvl-1", destination: "Level 1 (Habitable Zone)", method: "No-clipping a través de una pared", conditions: "Localizar una pared más oscura o con iluminación parpadeante y atravesarla (Wikidot).", stability: "Estable / Principal salida canónica", warning: "Requiere concentración y no entrar en pánico." },
+            { targetId: "manila-room", destination: "The Manila Room", method: "Caminar grandes distancias en una dirección", conditions: "Aparece aleatoriamente tras recorrer largas extensiones en Level 0 (Wikidot).", stability: "Ocasional", warning: "Es uno de los pocos lugares donde sí pueden encontrarse exploradores." },
+            { targetId: "lvl-0-1", destination: "Level 0.1 (Zenith Station / Danger Zone)", method: "No-clipping / Transición por zonas degradadas", conditions: "Variante documentada como subnivel directo de Level 0.", stability: "Incierta", warning: "Entorno considerablemente más peligroso que Level 0." },
+            { targetId: "lvl-0-2", destination: "Level 0.2 (Remodeled Mess)", method: "Encontrar una sección en obras / remodelación", conditions: "Subnivel de transición con paredes sin terminar.", stability: "Ocasional", warning: "Riesgo estructural." },
+            { targetId: "lvl-0-3", destination: "Level 0.3 (The Icy Rooms)", method: "Avanzar hacia áreas con descenso brusco de temperatura", conditions: "Documentado principalmente en Fandom / subniveles.", stability: "Incierta", warning: "Riesgo severo de hipotermia." },
+            { targetId: "lvl-0-11", destination: "Level 0.11 (Water Damage)", method: "Zonas con inundación creciente en la moqueta", conditions: "Subnivel derivado de la degradación hídrica de Level 0.", stability: "Ocasional", warning: "Humedad extrema y deterioro estructural." },
+            { targetId: "lvl-minus-1", destination: "Level -1 (The Greyscale Halls)", method: "No-clipping en puntos específicos o puertas anómalas", conditions: "Conexión documentada en Fandom y registros antiguos.", stability: "Incierta", warning: "Entorno monocromático altamente desorientador." },
+            { targetId: "lvl-13", destination: "Level 13 (The Infinite Apartments)", method: "No-clipping por paredes o suelos específicos", conditions: "Salida secundaria documentada en registros alternativos.", stability: "Rara", warning: "No confundir con rutas estándar." },
+            { targetId: "lvl-27", destination: "Level 27 (The Woodrooms)", method: "Atravesar paneles de madera anómalos", conditions: "Reportado en rutas específicas de exploración.", stability: "Ocasional", warning: "Cambios bruscos de arquitectura." },
+            { targetId: "lvl-427", destination: "Level 427 (Fandom / Otras wikis)", method: "Anomalías específicas de transición", conditions: "Documentado fuera del canon estricto de Wikidot.", stability: "Discutida", warning: "Verificar continuidad de origen." },
+            { targetId: "the-void", destination: "The Void", method: "No-clipping profundo fuera de los límites del nivel", conditions: "Caer a través del suelo o atravesar zonas sin geometría.", stability: "Peligrosa / Irreversible", warning: "Caída eterna hacia la nada; muerte casi segura." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 0: 'The Lobby'", url: "https://backrooms-wiki.wikidot.com/level-0" },
+            { title: "Backrooms Fandom — Level 0", url: "https://backrooms.fandom.com/wiki/Level_0" }
+          ]
+        },
+
+        {
+          id: "lvl-1",
+          isCenter: false,
+          x: 1930,
+          y: 1080,
+          continuity: "WIKIDOT",
+          difficultyCategory: "SAFE",
+          visualType: "level1",
+          overview: "Un almacén masivo y sombrío con suelos y pilares de hormigón, niebla baja, tuberías expuestas y cajas de suministros que aparecen y desaparecen. Es el primer nivel donde los humanos pueden reunirse y sobrevivir.",
+          identification: {
+            number: "Level 1",
+            name: "Habitable Zone",
+            aliases: "Zona Habitable, The Warehouse",
+            continuityLabel: "Backrooms Wikidot (Canon Principal) / Fandom",
+            survivalClass: "Clase 1 (Wikidot: Seguro, Asegurado, Minimal Entity Count)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Almacén gigantesco de dimensiones colosales con pisos y paredes de hormigón desnudo, vigas metálicas, tuberías industriales y bancos de niebla baja que flotan cerca del suelo.",
+            architecture: "Espacios abiertos amplios divididos por columnas de concreto, pasillos de servicio, escaleras metálicas y puertas de acero que conectan distintas secciones.",
+            lighting: "Lámparas fluorescentes colgantes e industriales que funcionan de forma intermitente. Cada pocas horas las luces se apagan por completo durante minutos u horas.",
+            climate: "Fresco y húmedo; condensación constante en paredes y tuberías que alimenta charcos en el suelo.",
+            sounds: "Goteo de agua de las tuberías, eco metálico lejano y el zumbido grave de transformadores eléctricos.",
+            anomalies: "Las luces sufren apagones periódicos globales. Durante la oscuridad total, aparecen y desaparecen cajas de suministros y aumenta la actividad de entidades.",
+            specialFeatures: "A diferencia de Level 0, aquí sí es posible encontrarse con otros exploradores y establecer asentamientos permanentes.",
+            variations: "Secciones inundadas, áreas de carga con estanterías oxidadas y corredores estrechos de mantenimiento."
+          },
+          entities: {
+            summary: "Población baja en áreas iluminadas, pero aumentan considerablemente durante los apagones periódicos.",
+            list: [
+              {
+                name: "Facelings (Adultos y Niños)",
+                danger: "Bajo a Moderado",
+                frequency: "Común en zonas habitadas",
+                description: "Humanoides sin rasgos faciales vestidos con ropa cotidiana.",
+                behavior: "Los adultos suelen ser neutrales y pacíficos si no se les provoca; los niños pueden ser hostiles o traviesos.",
+                warning: "Evitar contacto visual prolongado o provocaciones innecesarias."
+              },
+              {
+                name: "Hounds",
+                danger: "Alto",
+                frequency: "Ocasional (especialmente en apagones)",
+                description: "Criaturas cuadrúpedas de aspecto humanoide distorsionado y cabellera larga que cubre su rostro.",
+                behavior: "Agresivos y territoriales; se intimidan si se mantiene contacto visual directo.",
+                warning: "Llevar siempre una linterna funcional para los apagones."
+              },
+              {
+                name: "Skin-Stealers y Dullers",
+                danger: "Alto",
+                frequency: "Rara en zonas patrulladas por el M.E.G.",
+                description: "Entidades capaces de imitar apariencia humana o acechar en zonas oscuras.",
+                behavior: "Depredadores solitarios que aprovechan la oscuridad.",
+                warning: "No viajar solo durante los ciclos de apagón."
+              }
+            ]
+          },
+          objects: {
+            summary: "Level 1 es la principal fuente inicial de recursos para sobrevivir en los Backrooms gracias a las cajas de suministros.",
+            items: [
+              { name: "Cajas de suministros anómalas", category: "Contenedores", condition: "Aparecen y desaparecen espontáneamente en el almacén.", danger: "Contienen tanto recursos vitales como objetos inútiles o peligrosos." },
+              { name: "Agua de Almendras, raciones y baterías", category: "Alimentos y equipo", condition: "Frecuentes dentro de las cajas y puestos comerciales.", danger: "Seguro; moneda de intercambio principal." },
+              { name: "Herramientas, linternas y ropa", category: "Equipamiento", condition: "Disponibles mediante exploración o comercio con colonias.", danger: "Seguro." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 1 (Wikidot)",
+            generalSafety: "Relativamente seguro mientras las luces permanecen encendidas y se permanece cerca de rutas patrulladas.",
+            stability: "Arquitectura estable, pero iluminación cíclicamente inestable.",
+            mainRisks: "Apagones repentinos, emboscadas de entidades en la oscuridad y extravío en sectores no cartografiados.",
+            recommendations: "Dirigirse hacia la Base Alpha del M.E.G., llevar siempre fuentes de luz independientes y recolectar Agua de Almendras.",
+            coloniesPossible: "Sí. Alberga algunas de las mayores comunidades humanas de los Backrooms."
+          },
+          communities: {
+            summary: "Centro neurálgico de la civilización humana en los niveles superiores.",
+            groups: [
+              { name: "M.E.G. (Major Explorer Group) — Base Alpha", role: "Organización principal de exploración, rescate y cartografía. Muy acogedora con los recién llegados." },
+              { name: "B.N.T.G. (Backrooms Nonaligned Trade Group) — Trader's Vault", role: "Gran complejo comercial y almacén de recursos gestionado por comerciantes." },
+              { name: "Tom's Diner", role: "Pequeño puesto comunitario conocido por ofrecer comida y refugio a viajeros." }
+            ]
+          },
+          entries: [
+            { origin: "Level 0", method: "No-clipping a través de una pared parpadeante", conditions: "Salida principal documentada desde Level 0 (Wikidot).", probability: "Alta / Ruta estándar." },
+            { origin: "The Hub", method: "Puerta marcada hacia Level 1", conditions: "Acceso directo desde The Hub.", probability: "Confirmada." },
+            { origin: "Level 2 / Level 11 / Level 19", method: "Escaleras, puertas de servicio o no-clipping", conditions: "Conexiones bidireccionales documentadas en Wikidot.", probability: "Moderada." }
+          ],
+          exits: [
+            { targetId: "lvl-2", destination: "Level 2 (Pipe Dreams)", method: "Explorar pasillos largos y calurosos con tuberías densas", conditions: "Caminar por los corredores extendidos de Level 1 hasta notar aumento de calor.", stability: "Estable / Ruta estándar", warning: "Level 2 es significativamente más peligroso." },
+            { targetId: "the-hub", destination: "The Hub", method: "Seguir una secuencia específica de puertas y pasillos", conditions: "Desde la entrada de Level 1: seguir el pasillo recto hasta el final de las escaleras, cruzar la puerta, seguir los 4 pasillos y entrar por la puerta correcta.", stability: "Estable si se sigue la ruta exacta", warning: "Un giro equivocado puede llevar a zonas peligrosas." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 1: 'Habitable Zone'", url: "https://backrooms-wiki.wikidot.com/level-1" },
+            { title: "Backrooms Fandom — Level 1", url: "https://backrooms.fandom.com/wiki/Level_1" }
+          ]
+        },
+
+        {
+          id: "manila-room",
+          isCenter: false,
+          x: 1850,
+          y: 780,
+          continuity: "WIKIDOT",
+          difficultyCategory: "SAFE",
+          visualType: "manila",
+          overview: "Una pequeña sala aislada de paredes color crema/manila con una mesa y sillas en el centro. Actúa como punto de encuentro y orientación para viajeros perdidos en Level 0.",
+          identification: {
+            number: "Subnivel / Sala",
+            name: "The Manila Room",
+            aliases: "La Sala Manila",
+            continuityLabel: "Backrooms Wikidot (Canon Principal)",
+            survivalClass: "Clase 0 (Seguro, Sin entidades)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Habitación cuadrada de tamaño reducido con paredes pintadas de un tono beige/manila uniforme, suelo de moqueta limpia y una mesa de madera en el centro con sillas.",
+            architecture: "Sala cerrada con una o dos puertas simples que conectan con los pasillos de Level 0.",
+            lighting: "Una única lámpara colgante o plafón en el techo que emite luz cálida constante sin el zumbido agresivo de Level 0.",
+            climate: "Seco y templado, libre de la humedad de la alfombra exterior.",
+            sounds: "Silencio casi absoluto.",
+            anomalies: "Anula temporalmente el efecto de aislamiento de Level 0, permitiendo que varios exploradores coincidan en su interior.",
+            specialFeatures: "El M.E.G. suele dejar manuales de supervivencia y mapas básicos sobre la mesa para los recién llegados.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Completamente libre de entidades hostiles.",
+            list: []
+          },
+          objects: {
+            summary: "Documentos de orientación dejados por el M.E.G. y suministros básicos ocasionales.",
+            items: [
+              { name: "Documentos y guías del M.E.G.", category: "Información", condition: "Sobre la mesa central.", danger: "Ninguno; lectura esencial para sobrevivir." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 0 (Wikidot)",
+            generalSafety: "Refugio seguro dentro de Level 0.",
+            stability: "Estable mientras se permanece dentro.",
+            mainRisks: "Volver a perderse al salir hacia Level 0 si no se siguen las instrucciones.",
+            recommendations: "Leer toda la documentación disponible sobre la mesa y descansar antes de intentar llegar a Level 1.",
+            coloniesPossible: "No como colonia permanente debido a su pequeño tamaño, pero funciona como punto de paso."
+          },
+          communities: {
+            summary: "Utilizada por el M.E.G. como punto de información para nuevos exploradores.",
+            groups: [
+              { name: "M.E.G. (Presencia indirecta)", role: "Deposita manuales y provisiones de emergencia para orientar a quienes caen en Level 0." }
+            ]
+          },
+          entries: [
+            { origin: "Level 0", method: "Caminar largas distancias en línea recta", conditions: "Aparece de forma impredecible al explorar Level 0.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Salir por la puerta principal", conditions: "Devuelve directamente a los pasillos de Level 0.", stability: "Estable", warning: "El aislamiento espacial vuelve a activarse al salir." },
+            { targetId: "lvl-1", destination: "Level 1", method: "No-clipping guiado por las instrucciones de la sala", conditions: "Seguir las indicaciones escritas sobre la mesa para localizar una salida hacia Level 1.", stability: "Confirmada", warning: "Seguir el procedimiento con calma." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 0 (Sección The Manila Room)", url: "https://backrooms-wiki.wikidot.com/level-0" }
+          ]
+        },
+
+        {
+          id: "lvl-0-1",
+          isCenter: false,
+          x: 1120,
+          y: 740,
+          continuity: "WIKIDOT",
+          difficultyCategory: "DANGER",
+          visualType: "sublevel",
+          overview: "Subnivel inestable y hostil derivado de Level 0. En Wikidot se documenta como una estación/estructura peligrosa ('Zenith Station' / 'Danger Zone') con graves amenazas ambientales y entidades.",
+          identification: {
+            number: "Level 0.1",
+            name: "Zenith Station / Danger Zone",
+            aliases: "Zona de Peligro, Estación Zenith",
+            continuityLabel: "Backrooms Wikidot / Variantes en Fandom",
+            survivalClass: "Clase 4 - 5 (Peligroso / Inestable)",
+            status: "Confirmado (con diferencias notables entre Wikidot y Fandom)"
+          },
+          environment: {
+            appearance: "En Wikidot se presenta como una instalación deteriorada y fragmentada con iluminación rojiza o defectuosa; en Fandom suele describirse como una versión en ruinas y oscura de Level 0.",
+            architecture: "Pasillos estrechos, suelos rotos, cables expuestos y secciones colapsadas.",
+            lighting: "Muy deficiente; luces rojas de emergencia o oscuridad casi total.",
+            climate: "Calor sofocante o aire cargado de polvo y ozono.",
+            sounds: "Chispazos eléctricos, crujidos metálicos y pasos rápidos.",
+            anomalies: "Inestabilidad gravitatoria y espacial severa.",
+            specialFeatures: "Contrasta radicalmente con la calma aparente de Level 0.",
+            variations: "Divergencia importante entre la versión moderna de Wikidot (Zenith Station) y la clásica de Fandom (Danger Zone)."
+          },
+          entities: {
+            summary: "Alta presencia de entidades hostiles.",
+            list: [
+              {
+                name: "Hounds, Smilers y Skin-Stealers",
+                danger: "Alto",
+                frequency: "Frecuente",
+                description: "Entidades agresivas que aprovechan la escasa visibilidad.",
+                behavior: "Cazan activamente a cualquier intruso.",
+                warning: "Evitar entrar en este subnivel sin equipamiento avanzado."
+              }
+            ]
+          },
+          objects: {
+            summary: "Escasos recursos utilizables; abundan escombros y chatarra.",
+            items: [
+              { name: "Agua de Almendras (muy rara)", category: "Recurso", condition: "Escondida en restos de mochilas.", danger: "Difícil de obtener sin exponerse." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 4 - 5",
+            generalSafety: "Muy baja. Nivel hostil.",
+            stability: "Inestable.",
+            mainRisks: "Ataques de entidades, colapsos estructurales y desorientación en la oscuridad.",
+            recommendations: "Buscar inmediatamente una ruta de retorno hacia Level 0 o Level 1.",
+            coloniesPossible: "No."
+          },
+          communities: {
+            summary: "No existen colonias permanentes.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "No-clipping accidental o puertas defectuosas", conditions: "Ocurre al atravesar zonas oscuras o severamente dañadas de Level 0.", probability: "Baja / Accidental." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Retroceder por zonas iluminadas con luz amarilla", conditions: "Buscar paredes intactas con el zumbido clásico de Level 0.", stability: "Incierta", warning: "No siempre funciona en el primer intento." },
+            { targetId: "lvl-1", destination: "Level 1", method: "Puertas metálicas de salida", conditions: "Documentado en rutas de escape hacia zonas de hormigón.", stability: "Ocasional", warning: "Pueden estar vigiladas por entidades." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 0.1", url: "https://backrooms-wiki.wikidot.com/level-0-1" },
+            { title: "Backrooms Fandom — Level 0.1", url: "https://backrooms.fandom.com/wiki/Level_0.1" }
+          ]
+        },
+
+        {
+          id: "lvl-0-2",
+          isCenter: false,
+          x: 1380,
+          y: 690,
+          continuity: "WIKIDOT",
+          difficultyCategory: "MODERATE",
+          visualType: "sublevel",
+          overview: "Subnivel que parece una versión a medio construir o en plena remodelación de Level 0, con paredes de yeso sin pintar, herramientas abandonadas y olor a pintura fresca.",
+          identification: {
+            number: "Level 0.2",
+            name: "Remodeled Mess",
+            aliases: "El Desastre Remodelado",
+            continuityLabel: "Backrooms Wikidot / Fandom",
+            survivalClass: "Clase 2 - 3 (Inseguro)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Habitaciones semejantes a Level 0 pero sin terminar: paneles de pladur expuestos, rollos de papel tapiz sin pegar, botes de pintura y plásticos protectores en el suelo.",
+            architecture: "Pasillos obstruidos por materiales de construcción y andamios.",
+            lighting: "Focos de obra portátiles y tubos fluorescentes sin difusor.",
+            climate: "Aire denso con fuerte olor a disolventes y yeso.",
+            sounds: "Zumbido eléctrico mezclado con goteos y crujidos de madera.",
+            anomalies: "Las remodelaciones nunca avanzan ni se completan; algunas áreas desaparecen al darles la espalda.",
+            specialFeatures: "Transición intermedia entre la estética amarilla de Level 0 y estructuras más industriales.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Presencia baja a moderada de entidades ocultas entre los materiales.",
+            list: [
+              {
+                name: "Dullers y Clumps",
+                danger: "Moderado a Alto",
+                frequency: "Ocasional",
+                description: "Entidades que se esconden tras plásticos y pilas de materiales.",
+                behavior: "Emboscada a corta distancia.",
+                warning: "No acercarse a montones de lonas o cajas cerradas."
+              }
+            ]
+          },
+          objects: {
+            summary: "Herramientas de construcción y materiales básicos.",
+            items: [
+              { name: "Herramientas manuales (martillos, palancas, cintas)", category: "Herramientas", condition: "Abundantes en el suelo y mesas de trabajo.", danger: "Útiles como defensa o utilidad." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 2 - 3",
+            generalSafety: "Moderada; requiere precaución por obstáculos y entidades ocultas.",
+            stability: "Moderadamente inestable.",
+            mainRisks: "Inhalación de vapores, tropiezos y emboscadas.",
+            recommendations: "Recoger herramientas útiles y buscar puertas hacia Level 1.",
+            coloniesPossible: "No documentado."
+          },
+          communities: {
+            summary: "Sin comunidades establecidas.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "Caminar hacia zonas donde el papel tapiz desaparece", conditions: "Transición gradual desde Level 0.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Regresar por zonas con papel tapiz completo", conditions: "Seguir el zumbido fluorescente.", stability: "Estable", warning: "Ninguna." },
+            { targetId: "lvl-1", destination: "Level 1", method: "Puertas metálicas de obra", conditions: "Llevan directamente al almacén de hormigón.", stability: "Ocasional", warning: "Verificar el entorno tras cruzar." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 0.2", url: "https://backrooms-wiki.wikidot.com/level-0-2" },
+            { title: "Backrooms Fandom — Level 0.2", url: "https://backrooms.fandom.com/wiki/Level_0.2" }
+          ]
+        },
+
+        {
+          id: "lvl-0-3",
+          isCenter: false,
+          x: 1020,
+          y: 940,
+          continuity: "FANDOM",
+          difficultyCategory: "DANGER",
+          visualType: "sublevel",
+          overview: "Subnivel helado documentado principalmente en Fandom donde la estructura de Level 0 está cubierta de escarcha, hielo y temperaturas bajo cero mortales.",
+          identification: {
+            number: "Level 0.3",
+            name: "The Icy Rooms",
+            aliases: "Las Habitaciones Heladas",
+            continuityLabel: "Backrooms Fandom",
+            survivalClass: "Clase 4 (Peligro ambiental extremo)",
+            status: "Confirmado en Fandom / No canon en Wikidot"
+          },
+          environment: {
+            appearance: "Pasillos de papel tapiz amarillo cubiertos por capas gruesas de hielo, carámbanos colgando del techo y moqueta completamente congelada.",
+            architecture: "Similar a Level 0 pero con pasillos bloqueados por muros de hielo sólido.",
+            lighting: "Fluorescentes congelados que emiten un brillo azulado débil.",
+            climate: "Temperaturas extremadamente bajas (por debajo de -20 °C).",
+            sounds: "Crujidos del hielo bajo los pies y silbidos de corrientes gélidas.",
+            anomalies: "Congelación acelerada de cualquier líquido expuesto.",
+            specialFeatures: "Riesgo crítico de hipotermia en pocos minutos.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Escasas entidades adaptadas al frío extremo.",
+            list: [
+              {
+                name: "Frostbite / Entidades criogénicas (Fandom)",
+                danger: "Alto",
+                frequency: "Rara",
+                description: "Entidades documentadas en Fandom adaptadas a entornos glaciales.",
+                behavior: "Acechan en zonas de visibilidad nula.",
+                warning: "El frío ambiental es más letal que las entidades."
+              }
+            ]
+          },
+          objects: {
+            summary: "No existen recursos cálidos naturales.",
+            items: [
+              { name: "Agua de Almendras congelada", category: "Recurso", condition: "Requiere descongelarse para consumirse.", danger: "Seguro una vez líquida." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 4",
+            generalSafety: "Muy baja sin ropa térmica.",
+            stability: "Estable pero hostil.",
+            mainRisks: "Hipotermia severa y congelación.",
+            recommendations: "No detenerse; buscar inmediatamente paredes con calor residual para volver a Level 0.",
+            coloniesPossible: "No."
+          },
+          communities: {
+            summary: "Ninguna.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "Caminar hacia zonas con descenso brusco de temperatura", conditions: "Documentado en Backrooms Fandom.", probability: "Rara." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Retroceder hacia zonas donde el hielo se derrite", conditions: "Seguir el calor de las lámparas fluorescentes.", stability: "Ocasional", warning: "Actuar rápido antes de sufrir hipotermia." }
+          ],
+          sources: [
+            { title: "Backrooms Fandom — Level 0.3", url: "https://backrooms.fandom.com/wiki/Level_0.3" }
+          ]
+        },
+
+        {
+          id: "lvl-0-11",
+          isCenter: false,
+          x: 1030,
+          y: 1180,
+          continuity: "WIKIDOT",
+          difficultyCategory: "MODERATE",
+          visualType: "sublevel",
+          overview: "Subnivel caracterizado por daños severos por agua: techos vencidos, filtraciones constantes, moho negro y suelo inundado varios centímetros.",
+          identification: {
+            number: "Level 0.11",
+            name: "Water Damage",
+            aliases: "Daño por Agua",
+            continuityLabel: "Backrooms Wikidot / Fandom",
+            survivalClass: "Clase 2 - 3 (Inseguro)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Versión degradada de Level 0 con papel tapiz despegado por la humedad, manchas extensas de moho y paneles de techo caídos en el agua.",
+            architecture: "Laberinto parcialmente colapsado con charcos profundos.",
+            lighting: "Fluorescentes cortocircuitados que chisporrotean.",
+            climate: "Humedad cercana al 100%, aire pesado y frío.",
+            sounds: "Goteo incesante, chapoteo y zumbidos eléctricos defectuosos.",
+            anomalies: "El nivel del agua fluctúa sin origen visible.",
+            specialFeatures: "El agua estancada contiene esporas y contaminantes.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Presencia baja de entidades acuáticas o húmedas.",
+            list: [
+              {
+                name: "Infestaciones fúngicas / Entidades menores",
+                danger: "Moderado",
+                frequency: "Ocasional",
+                description: "Organismos asociados a la humedad extrema y el moho.",
+                behavior: "Pasivo-peligroso por contacto o inhalación.",
+                warning: "Evitar contacto directo con el moho negro de las paredes."
+              }
+            ]
+          },
+          objects: {
+            summary: "Escasos suministros flotantes o en estantes altos.",
+            items: [
+              { name: "Botellas selladas de Agua de Almendras", category: "Bebida", condition: "Flotando en zonas menos profundas.", danger: "Desinfectar el exterior antes de abrir." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 2 - 3",
+            generalSafety: "Inseguro por riesgos sanitarios y eléctricos.",
+            stability: "Estructuralmente frágil.",
+            mainRisks: "Infecciones respiratorias, electrocución por cables caídos y pie de trinchera.",
+            recommendations: "Mantener los pies secos en lo posible y buscar escaleras hacia Level 1.",
+            coloniesPossible: "No."
+          },
+          communities: {
+            summary: "Ninguna.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "Avanzar hacia áreas donde la alfombra está completamente inundada", conditions: "Transición progresiva desde zonas muy húmedas de Level 0.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Volver hacia sectores secos", conditions: "Seguir el suelo ascendente.", stability: "Estable", warning: "Ninguna." },
+            { targetId: "lvl-1", destination: "Level 1", method: "Escaleras de hormigón o puertas metálicas", conditions: "Conducen a las zonas húmedas de Level 1.", stability: "Ocasional", warning: "Precaución al subir escaleras oxidadas." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 0.11", url: "https://backrooms-wiki.wikidot.com/level-0-11" }
+          ]
+        },
+
+        {
+          id: "lvl-minus-1",
+          isCenter: false,
+          x: 1120,
+          y: 1410,
+          continuity: "FANDOM",
+          difficultyCategory: "MODERATE",
+          visualType: "sublevel",
+          overview: "Pasillos interminables en escala de grises absoluta con puertas numeradas alineadas a ambos lados. Representa el inicio de los niveles negativos en Fandom y registros clásicos.",
+          identification: {
+            number: "Level -1",
+            name: "The Greyscale Halls",
+            aliases: "Los Pasillos en Escala de Grises",
+            continuityLabel: "Backrooms Fandom / Legado",
+            survivalClass: "Clase 2 - 3 (Fandom: Inseguro, Desorientador)",
+            status: "Confirmado en Fandom / Canon distinto en Wikidot"
+          },
+          environment: {
+            appearance: "Corredores monocromáticos en blanco, negro y gris con puertas de madera o metal distribuidas simétricamente a lo largo de las paredes.",
+            architecture: "Pasillos rectos interrumpidos por intersecciones en ángulo recto y puertas que llevan a otros niveles.",
+            lighting: "Luz blanca fría y difusa sin origen claro que elimina casi todas las sombras.",
+            climate: "Frío seco y estático.",
+            sounds: "Silencio profundo interrumpido solo por el eco de pasos propios.",
+            anomalies: "Todo objeto o persona que entra pierde visualmente su saturación de color mientras permanece dentro.",
+            specialFeatures: "Funciona como nexo entre Level 0 y los niveles negativos.",
+            variations: "En Wikidot, la designación Level -1 corresponde a un concepto distinto ('The Threshold' / 'The Abyssal Hallways')."
+          },
+          entities: {
+            summary: "Presencia baja pero impredecible de entidades.",
+            list: [
+              {
+                name: "Smilers y Facelings monocromáticos",
+                danger: "Moderado a Alto",
+                frequency: "Ocasional",
+                description: "Entidades adaptadas al entorno sin color.",
+                behavior: "Aparecen tras ciertas puertas sin marcar.",
+                warning: "No abrir puertas al azar sin escuchar antes."
+              }
+            ]
+          },
+          objects: {
+            summary: "Escasos objetos útiles; ocasionalmente llaves o notas.",
+            items: [
+              { name: "Agua de Almendras", category: "Bebida", condition: "En salas detrás de puertas desbloqueadas.", danger: "Seguro." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 2 - 3",
+            generalSafety: "Moderada, con alto riesgo de perderse en los niveles negativos.",
+            stability: "Espacialmente estable pero laberíntico.",
+            mainRisks: "Desorientación y acceso accidental a niveles negativos peligrosos.",
+            recommendations: "Marcar el recorrido y buscar puertas que devuelvan a Level 0 o Level 1.",
+            coloniesPossible: "No documentado."
+          },
+          communities: {
+            summary: "Sin asentamientos permanentes confirmados.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "No-clipping en paredes grises o puertas anómalas", conditions: "Documentado en Backrooms Fandom.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Puerta con resplandor amarillento", conditions: "Devuelve a Level 0 en la continuidad Fandom.", stability: "Ocasional", warning: "Verificar el zumbido antes de cruzar." }
+          ],
+          sources: [
+            { title: "Backrooms Fandom — Level -1", url: "https://backrooms.fandom.com/wiki/Level_-1" },
+            { title: "Backrooms Wikidot — Level -1 (Versión alternativa)", url: "https://backrooms-wiki.wikidot.com/level-minus-1" }
+          ]
+        },
+
+        {
+          id: "lvl-2",
+          isCenter: false,
+          x: 2340,
+          y: 1180,
+          continuity: "WIKIDOT",
+          difficultyCategory: "DANGER",
+          visualType: "level2",
+          overview: "Túneles de mantenimiento interminables de hormigón estrecho repletos de tuberías industriales hirviendo, vapor a presión y un calor extremo.",
+          identification: {
+            number: "Level 2",
+            name: "Pipe Dreams",
+            aliases: "Sueños de Tuberías, Túneles de Mantenimiento",
+            continuityLabel: "Backrooms Wikidot (Canon Principal) / Fandom",
+            survivalClass: "Clase 3 - 4 (Wikidot: Inseguro, Unsecured, Moderate Entity Count)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Corredores largos y claustrofóbicos de hormigón gris con paredes y techos cubiertos de tuberías metálicas oxidadas de distintos diámetros.",
+            architecture: "Pasillos estrechos de mantenimiento que se extienden decenas de kilómetros con puertas metálicas cerradas a intervalos irregulares.",
+            lighting: "Lámparas fluorescentes desnudas o bombillas de servicio espaciadas.",
+            climate: "Calor extremo que puede superar los 43 °C (110 °F) en sectores con fugas de vapor.",
+            sounds: "Siseo ensordecedor de vapor a presión, golpes metálicos en las tuberías y maquinaria lejana.",
+            anomalies: "Las tuberías transportan desde agua hirviendo hasta fluidos negros viscosos o gases desconocidos.",
+            specialFeatures: "Uno de los tres niveles clásicos originales de los Backrooms.",
+            variations: "Tramos sin iluminación y salas de calderas abandonadas."
+          },
+          entities: {
+            summary: "Entidades extremadamente hostiles patrullan los túneles.",
+            list: [
+              {
+                name: "Smilers, Hounds, Skin-Stealers y Wretches",
+                danger: "Alto a Letal",
+                frequency: "Moderada a Frecuente",
+                description: "Múltiples especies hostiles aprovechan los pasillos estrechos sin escapatoria.",
+                behavior: "Agresivos; persiguen al explorador a lo largo del túnel.",
+                warning: "Evitar los tramos oscuros y llevar abundante Agua de Almendras."
+              }
+            ]
+          },
+          objects: {
+            summary: "Herramientas industriales y suministros en estantes de mantenimiento.",
+            items: [
+              { name: "Agua de Almendras y herramientas metálicas", category: "Supervivencia", condition: "En cajas de herramientas y nichos de pared.", danger: "Cuidado con tocar tuberías calientes." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 3 - 4",
+            generalSafety: "Baja. El calor y los pasillos estrechos dificultan huir de entidades.",
+            stability: "Estructuralmente sólido pero ambientalmente extremo.",
+            mainRisks: "Golpe de calor, quemaduras por vapor y emboscadas sin salida lateral.",
+            recommendations: "No explorar sin preparación; buscar puertas desbloqueadas hacia Level 3, Level 4 o regresar a Level 1.",
+            coloniesPossible: "Muy difícil; solo existen pequeños puestos avanzados de paso."
+          },
+          communities: {
+            summary: "Presencia humana mínima debido al calor.",
+            groups: [
+              { name: "Los Supervivientes (The Survivors)", role: "Pequeño grupo adaptado a navegar los túneles de mantenimiento." }
+            ]
+          },
+          entries: [
+            { origin: "Level 1", method: "Caminar por los pasillos largos del almacén", conditions: "Acceso principal desde Level 1 cuando las tuberías se vuelven densas.", probability: "Alta." }
+          ],
+          exits: [
+            { targetId: "lvl-1", destination: "Level 1", method: "Retroceder por el túnel de origen", conditions: "Regresar antes de perder la orientación.", stability: "Estable", warning: "Vigilar la retaguardia." },
+            { targetId: "the-hub", destination: "The Hub", method: "Puertas de mantenimiento específicas", conditions: "Permiten acceder al nexo central.", stability: "Ocasional", warning: "Muchas puertas están cerradas con llave." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 2: 'Pipe Dreams'", url: "https://backrooms-wiki.wikidot.com/level-2" }
+          ]
+        },
+
+        {
+          id: "the-hub",
+          isCenter: false,
+          x: 2290,
+          y: 860,
+          continuity: "WIKIDOT",
+          difficultyCategory: "SAFE",
+          visualType: "hub",
+          overview: "Una autopista subterránea infinita y tranquila iluminada por farolas de vapor de sodio, bordeada por decenas de puertas numeradas que conectan con los niveles principales de los Backrooms.",
+          identification: {
+            number: "Nivel Enigmático",
+            name: "The Hub",
+            aliases: "El Nexo, La Encrucijada",
+            continuityLabel: "Backrooms Wikidot (Canon Principal) / Fandom",
+            survivalClass: "Clase 1 (Wikidot: Seguro, Asegurado, Devoid of Entities)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Túnel carretero subterráneo de asfalto oscuro con líneas amarillas pintadas y muros laterales de hormigón donde se alinean puertas numeradas.",
+            architecture: "Autopista recta de tres carriles flanqueada por aceras y puertas identificadas con números de nivel.",
+            lighting: "Farolas urbanas de luz cálida anaranjada que iluminan todo el tramo.",
+            climate: "Templado, seco y agradable.",
+            sounds: "Silencio apacible y eco suave.",
+            anomalies: "Algunas puertas requieren llaves específicas para abrirse; el túnel carece de vehículos.",
+            specialFeatures: "Principal centro de tránsito seguro entre niveles de los Backrooms.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Completamente libre de entidades hostiles.",
+            list: []
+          },
+          objects: {
+            summary: "Llaves de nivel y suministros comerciados por exploradores.",
+            items: [
+              { name: "Llaves de Nivel (Level Keys)", category: "Objeto clave", condition: "Permiten abrir puertas bloqueadas hacia niveles superiores.", danger: "Muy valiosas." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 1 (Wikidot)",
+            generalSafety: "Muy alta; zona neutral protegida.",
+            stability: "Completamente estable.",
+            mainRisks: "Entrar por una puerta sin conocer el peligro del nivel de destino.",
+            recommendations: "Consultar con los guardias del M.E.G. antes de cruzar puertas desconocidas.",
+            coloniesPossible: "Sí; alberga puestos de vigilancia y tránsito."
+          },
+          communities: {
+            summary: "Controlado y vigilado por facciones principales para mantener la paz.",
+            groups: [
+              { name: "M.E.G. — Puesto de Control The Hub", role: "Supervisa el tránsito de exploradores y resguarda llaves de acceso." }
+            ]
+          },
+          entries: [
+            { origin: "Level 1", method: "Secuencia específica de pasillos y escaleras", conditions: "Ruta exacta desde la entrada de Level 1.", probability: "Confirmada." },
+            { origin: "Level 2", method: "Puertas desbloqueadas en los túneles", conditions: "Acceso secundario.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-1", destination: "Level 1", method: "Puerta marcada 'Level 1'", conditions: "Abierta permanentemente.", stability: "Estable", warning: "Ninguna." },
+            { targetId: "lvl-2", destination: "Level 2", method: "Puerta marcada 'Level 2'", conditions: "Acceso directo.", stability: "Estable", warning: "Prepararse para el calor." },
+            { targetId: "lvl-13", destination: "Level 13", method: "Puerta correspondiente (requiere llave)", conditions: "Acceso mediante llave de nivel.", stability: "Estable", warning: "Nivel complejo." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — The Hub", url: "https://backrooms-wiki.wikidot.com/the-hub" }
+          ]
+        },
+
+        {
+          id: "lvl-13",
+          isCenter: false,
+          x: 1930,
+          y: 1410,
+          continuity: "WIKIDOT",
+          difficultyCategory: "MODERATE",
+          visualType: "level13",
+          overview: "Un edificio de apartamentos infinito y antiguo con pasillos estrechos, puertas numeradas, ventanas que dan a un vacío oscuro y ascensores impredecibles.",
+          identification: {
+            number: "Level 13",
+            name: "The Infinite Apartments",
+            aliases: "Los Apartamentos Infinitos",
+            continuityLabel: "Backrooms Wikidot / Fandom",
+            survivalClass: "Clase 2 (Wikidot: Inseguro, Asegurado, Minimal Entity Count)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Complejo residencial de estilo mediados del siglo XX con alfombras desgastadas, paredes empapeladas y puertas de apartamentos.",
+            architecture: "Pisos interminables conectados por escaleras y ascensores.",
+            lighting: "Lámparas de pared y plafones tenues.",
+            climate: "Templado y ligeramente polvoriento.",
+            sounds: "Crujidos de madera, tuberías y ascensores en movimiento lejano.",
+            anomalies: "Las ventanas no muestran el exterior real y algunos apartamentos tienen gravedad alterada.",
+            specialFeatures: "Permite habitar apartamentos individuales si se asegura la puerta.",
+            variations: "Pisos superiores más deteriorados."
+          },
+          entities: {
+            summary: "Baja densidad de entidades en pisos intermedios.",
+            list: [
+              {
+                name: "Facelings y Transporters",
+                danger: "Bajo a Moderado",
+                frequency: "Ocasional",
+                description: "Residentes silenciosos del edificio.",
+                behavior: "Generalmente pacíficos si no se invade su apartamento.",
+                warning: "No mirar ni acercarse a ventanas abiertas hacia el vacío."
+              }
+            ]
+          },
+          objects: {
+            summary: "Mobiliario doméstico, agua en grifos y provisiones ocasionales.",
+            items: [
+              { name: "Agua de Almendras y alimentos enlatados", category: "Provisiones", condition: "En cocinas de apartamentos vacíos.", danger: "Verificar fecha y estado." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 2",
+            generalSafety: "Moderada; apto para refugio temporal.",
+            stability: "Estable salvo ascensores.",
+            mainRisks: "Ascensores que llevan a niveles peligrosos y ventanas anómalas.",
+            recommendations: "Usar escaleras en lugar de ascensores.",
+            coloniesPossible: "Sí, pequeños grupos residentes."
+          },
+          communities: {
+            summary: "Pequeños grupos de residentes independientes.",
+            groups: [
+              { name: "Residentes del Piso 13", role: "Exploradores asentados que comercian recursos básicos." }
+            ]
+          },
+          entries: [
+            { origin: "Level 0", method: "No-clipping en paredes específicas", conditions: "Salida secundaria documentada en registros alternativos.", probability: "Rara." },
+            { origin: "The Hub", method: "Puerta de Level 13", conditions: "Requiere llave de nivel.", probability: "Confirmada." }
+          ],
+          exits: [
+            { targetId: "the-hub", destination: "The Hub", method: "Puerta de salida en planta baja", conditions: "Ruta de retorno documentada.", stability: "Estable", warning: "Ninguna." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 13: 'The Infinite Apartments'", url: "https://backrooms-wiki.wikidot.com/level-13" }
+          ]
+        },
+
+        {
+          id: "lvl-27",
+          isCenter: false,
+          x: 1620,
+          y: 1470,
+          continuity: "WIKIDOT",
+          difficultyCategory: "SAFE",
+          visualType: "level27",
+          overview: "Una red tranquila y acogedora de habitaciones y pasillos revestidos íntegramente con paneles de madera cálida, suelo de parqué y puertas de roble.",
+          identification: {
+            number: "Level 27",
+            name: "The Woodrooms / Bunker Springs",
+            aliases: "Las Habitaciones de Madera",
+            continuityLabel: "Backrooms Wikidot / Fandom",
+            survivalClass: "Clase 1 (Seguro / Calmado)",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Salas interconectadas con paredes de madera barnizada, molduras clásicas y suelos de parqué.",
+            architecture: "Estructura laberíntica similar a Level 0 pero construida enteramente en madera.",
+            lighting: "Lámparas cálidas empotradas.",
+            climate: "Seco, cálido y confortable.",
+            sounds: "Crujidos suaves de la madera.",
+            anomalies: "Sensación psicológica de calma que contrasta con el estrés de Level 0.",
+            specialFeatures: "Refugio seguro de transición.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Prácticamente desprovisto de entidades hostiles.",
+            list: []
+          },
+          objects: {
+            summary: "Mobiliario de madera y suministros ocasionales.",
+            items: [
+              { name: "Agua de Almendras", category: "Bebida", condition: "Sobre mesas auxiliares.", danger: "Seguro." }
+            ]
+          },
+          security: {
+            difficulty: "Clase 1",
+            generalSafety: "Alta.",
+            stability: "Estable.",
+            mainRisks: "Desorientación leve.",
+            recommendations: "Descansar y reponer fuerzas.",
+            coloniesPossible: "Posible a pequeña escala."
+          },
+          communities: {
+            summary: "Sin grandes facciones.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "Atravesar paneles de madera anómalos", conditions: "Documentado como transición directa desde Level 0.", probability: "Ocasional." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Puertas con revestimiento amarillo", conditions: "Devuelven a Level 0.", stability: "Estable", warning: "Ninguna." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Level 27", url: "https://backrooms-wiki.wikidot.com/level-27" }
+          ]
+        },
+
+        {
+          id: "lvl-427",
+          isCenter: false,
+          x: 1360,
+          y: 1470,
+          continuity: "FANDOM",
+          difficultyCategory: "MODERATE",
+          visualType: "sublevel",
+          overview: "Nivel documentado en Backrooms Fandom como una variante anómala vinculada mediante transiciones espaciales específicas desde Level 0.",
+          identification: {
+            number: "Level 427",
+            name: "Transición Anómala (Fandom)",
+            aliases: "No documentado",
+            continuityLabel: "Backrooms Fandom (Continuidad Alternativa)",
+            survivalClass: "Clase 2 - 3 (Según registros Fandom)",
+            status: "Documentado en Fandom / No presente en canon principal Wikidot"
+          },
+          environment: {
+            appearance: "Entorno interior surrealista de arquitectura cambiante documentado en archivos de Fandom.",
+            architecture: "Salas y corredores con transiciones abruptas.",
+            lighting: "Iluminación artificial variable.",
+            climate: "Templado.",
+            sounds: "Eco ambiental tenue.",
+            anomalies: "Conexión directa reportada desde anomalías específicas de Level 0 en Fandom.",
+            specialFeatures: "Ejemplo de nivel exclusivo de continuidades alternativas.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "Presencia baja según registros de Fandom.",
+            list: []
+          },
+          objects: {
+            summary: "Recursos estándar escasos.",
+            items: []
+          },
+          security: {
+            difficulty: "Clase 2 - 3",
+            generalSafety: "Moderada.",
+            stability: "Variable.",
+            mainRisks: "Desorientación.",
+            recommendations: "Verificar siempre la continuidad de procedencia de los registros.",
+            coloniesPossible: "No documentado."
+          },
+          communities: {
+            summary: "No documentado.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0", method: "Anomalía de transición en Level 0", conditions: "Documentado exclusivamente en Backrooms Fandom.", probability: "Rara." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0", method: "Retorno por punto de entrada", conditions: "Incierta.", stability: "Incierta", warning: "Puede llevar a otro sector." }
+          ],
+          sources: [
+            { title: "Backrooms Fandom — Level 427", url: "https://backrooms.fandom.com/wiki/Level_427" }
+          ]
+        },
+
+        {
+          id: "the-void",
+          isCenter: false,
+          x: 1650,
+          y: 670,
+          continuity: "WIKIDOT",
+          difficultyCategory: "DANGER",
+          visualType: "void",
+          overview: "El espacio vacío exterior que rodea y separa los niveles de los Backrooms: una oscuridad absoluta e infinita sin suelo ni gravedad definida donde caer significa una muerte casi segura.",
+          identification: {
+            number: "Fenómeno / Destino",
+            name: "The Void",
+            aliases: "El Vacío, La Nada",
+            continuityLabel: "Backrooms Wikidot / Fandom (Universal)",
+            survivalClass: "Clase Deadzone / Mortalidad extrema",
+            status: "Confirmado"
+          },
+          environment: {
+            appearance: "Oscuridad total e impenetrable en todas direcciones, carente de paredes, suelo, techo o puntos de referencia.",
+            architecture: "Ausencia absoluta de arquitectura o materia sólida.",
+            lighting: "Cero lúmenes; oscuridad absoluta.",
+            climate: "Indeterminado; sensación de caída libre en el vacío.",
+            sounds: "Silencio absoluto o zumbido en los oídos por el pánico.",
+            anomalies: "Caída interminable. En casos extremadamente raros, un individuo puede atravesar accidentalmente otro nivel tras horas o días de caída.",
+            specialFeatures: "Representa el exterior conceptual de la estructura de los Backrooms.",
+            variations: "No documentado."
+          },
+          entities: {
+            summary: "No existen entidades confirmadas en The Void.",
+            list: []
+          },
+          objects: {
+            summary: "Ninguno.",
+            items: []
+          },
+          security: {
+            difficulty: "Deadzone",
+            generalSafety: "Nula. Caer en The Void es considerado fatal.",
+            stability: "Inexistente.",
+            mainRisks: "Caída eterna, deshidratación, inanición y colapso psicológico.",
+            recommendations: "Evitar a toda costa realizar no-clipping descontrolado en suelos o bordes de niveles.",
+            coloniesPossible: "Imposible."
+          },
+          communities: {
+            summary: "Imposible.",
+            groups: []
+          },
+          entries: [
+            { origin: "Level 0 (y cualquier nivel)", method: "No-clipping fallido o atravesar el suelo", conditions: "Ocurre al romper los límites geométricos de un nivel sin destino conectado.", probability: "Accidental / Peligrosa." }
+          ],
+          exits: [
+            { targetId: "lvl-0", destination: "Level 0 / Nivel aleatorio", method: "Colisión fortuita tras caída prolongada", conditions: "Probabilidad infinitesimal de caer dentro de otro nivel.", stability: "Desconocida / Casi nula", warning: "No se considera una salida viable." }
+          ],
+          sources: [
+            { title: "Backrooms Wikidot — Phenomenon / The Void", url: "https://backrooms-wiki.wikidot.com/" },
+            { title: "Backrooms Fandom — The Void", url: "https://backrooms.fandom.com/wiki/The_Void" }
+          ]
+        }
+      ],
+
+      connections: [
+        {
+          id: "conn-0-1",
+          from: "lvl-0",
+          to: "lvl-1",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Pared parpadeante",
+          method: "No-clipping a través de una pared",
+          conditions: "Localizar una pared más oscura o con iluminación parpadeante en Level 0 y atravesarla.",
+          procedure: "Avanzar con calma hacia la sección de pared anómala hasta cruzar al almacén de hormigón de Level 1.",
+          risks: "Entrar en Level 1 durante un ciclo de apagón.",
+          reliability: "Confirmada (Salida principal canónica de Level 0 en Wikidot)",
+          sourceTitle: "Backrooms Wikidot — Level 0",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0"
+        },
+        {
+          id: "conn-0-manila",
+          from: "lvl-0",
+          to: "manila-room",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Caminar gran distancia",
+          method: "Exploración prolongada",
+          conditions: "Recorrer grandes distancias en una misma dirección dentro de Level 0.",
+          procedure: "La sala aparece de forma espontánea como una puerta hacia una habitación pequeña con paredes color crema y una mesa.",
+          risks: "Bajo; es un refugio seguro dentro de Level 0.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — Level 0",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0"
+        },
+        {
+          id: "conn-manila-1",
+          from: "manila-room",
+          to: "lvl-1",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Guía M.E.G.",
+          method: "No-clipping guiado",
+          conditions: "Seguir las instrucciones escritas sobre la mesa de The Manila Room.",
+          procedure: "Aplicar las técnicas de localización de paredes inestables descritas en los documentos del M.E.G.",
+          risks: "Desorientación al salir nuevamente a los pasillos de Level 0.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — Level 0",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0"
+        },
+        {
+          id: "conn-0-01",
+          from: "lvl-0",
+          to: "lvl-0-1",
+          type: "special",
+          continuity: "WIKIDOT",
+          label: "Zona degradada",
+          method: "No-clipping / Transición anómala",
+          conditions: "Atravesar secciones dañadas o oscuras de Level 0.",
+          procedure: "El entorno cambia abruptamente hacia instalaciones deterioradas y altamente hostiles.",
+          risks: "Alta mortalidad; presencia de entidades agresivas.",
+          reliability: "Confirmada como subnivel (Difiere entre Wikidot y Fandom)",
+          sourceTitle: "Backrooms Wikidot — Level 0.1",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0-1"
+        },
+        {
+          id: "conn-0-02",
+          from: "lvl-0",
+          to: "lvl-0-2",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Sección en obras",
+          method: "Transición espacial gradual",
+          conditions: "Caminar hacia áreas donde el papel tapiz desaparece y aparecen paneles de yeso.",
+          procedure: "Seguir los pasillos sin terminar hasta entrar completamente en el área de remodelación.",
+          risks: "Entidades ocultas entre materiales y vapores de pintura.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — Level 0.2",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0-2"
+        },
+        {
+          id: "conn-0-03",
+          from: "lvl-0",
+          to: "lvl-0-3",
+          type: "fandom",
+          continuity: "FANDOM",
+          label: "Descenso térmico",
+          method: "Transición ambiental progresiva",
+          conditions: "Avanzar hacia sectores de Level 0 donde la temperatura cae bajo cero.",
+          procedure: "Documentado en Backrooms Fandom; el papel tapiz aparece cubierto de escarcha y hielo.",
+          risks: "Hipotermia severa en minutos.",
+          reliability: "Documentada en Fandom (No canon en Wikidot)",
+          sourceTitle: "Backrooms Fandom — Level 0.3",
+          sourceUrl: "https://backrooms.fandom.com/wiki/Level_0.3"
+        },
+        {
+          id: "conn-0-011",
+          from: "lvl-0",
+          to: "lvl-0-11",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Inundación progresiva",
+          method: "Transición por humedad extrema",
+          conditions: "Seguir sectores donde el líquido de la alfombra cubre por completo el suelo.",
+          procedure: "El techo presenta filtraciones severas y paneles vencidos.",
+          risks: "Moho tóxico y cables eléctricos caídos en el agua.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — Level 0.11",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-0-11"
+        },
+        {
+          id: "conn-0-minus1",
+          from: "lvl-0",
+          to: "lvl-minus-1",
+          type: "fandom",
+          continuity: "FANDOM",
+          label: "No-clipping gris",
+          method: "No-clipping en paredes monocromáticas",
+          conditions: "Conexión documentada en Backrooms Fandom y registros clásicos.",
+          procedure: "Atravesar zonas descoloridas para emerger en pasillos en escala de grises con puertas numeradas.",
+          risks: "Acceso accidental a niveles negativos peligrosos.",
+          reliability: "Documentada en Fandom (Wikidot usa otro concepto para Level -1)",
+          sourceTitle: "Backrooms Fandom — Level -1",
+          sourceUrl: "https://backrooms.fandom.com/wiki/Level_-1"
+        },
+        {
+          id: "conn-0-13",
+          from: "lvl-0",
+          to: "lvl-13",
+          type: "uncertain",
+          continuity: "WIKIDOT",
+          label: "No-clipping raro",
+          method: "No-clipping específico",
+          conditions: "Reportado en rutas secundarias poco frecuentes.",
+          procedure: "Transición directa hacia los pasillos residenciales de Level 13.",
+          risks: "Baja probabilidad; difícil de replicar.",
+          reliability: "Secundaria / Poco frecuente",
+          sourceTitle: "Backrooms Wikidot — Level 13",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-13"
+        },
+        {
+          id: "conn-0-27",
+          from: "lvl-0",
+          to: "lvl-27",
+          type: "special",
+          continuity: "WIKIDOT",
+          label: "Paneles de madera",
+          method: "Atravesar revestimientos de madera",
+          conditions: "Localizar paredes donde el papel tapiz amarillo es sustituido por madera barnizada.",
+          procedure: "Cruzar hacia las habitaciones de madera de Level 27.",
+          risks: "Bajo; Level 27 es un entorno calmado.",
+          reliability: "Documentada en registros de exploración",
+          sourceTitle: "Backrooms Wikidot — Level 27",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-27"
+        },
+        {
+          id: "conn-0-427",
+          from: "lvl-0",
+          to: "lvl-427",
+          type: "fandom",
+          continuity: "FANDOM",
+          label: "Ruta Fandom",
+          method: "Anomalía espacial específica",
+          conditions: "Documentada exclusivamente en Backrooms Fandom.",
+          procedure: "Transición anómala reportada desde Level 0.",
+          risks: "Desorientación.",
+          reliability: "Solo Fandom (No presente en Wikidot)",
+          sourceTitle: "Backrooms Fandom — Level 427",
+          sourceUrl: "https://backrooms.fandom.com/wiki/Level_427"
+        },
+        {
+          id: "conn-0-void",
+          from: "lvl-0",
+          to: "the-void",
+          type: "uncertain",
+          continuity: "WIKIDOT",
+          label: "Fallo de geometría",
+          method: "No-clipping fuera de límites",
+          conditions: "Caer a través del suelo o atravesar límites sin destino conectado.",
+          procedure: "Expulsión hacia el vacío absoluto exterior.",
+          risks: "Mortalidad extrema; caída infinita.",
+          reliability: "Confirmada como riesgo universal",
+          sourceTitle: "Backrooms Wikidot",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/"
+        },
+        {
+          id: "conn-1-2",
+          from: "lvl-1",
+          to: "lvl-2",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Pasillos de tuberías",
+          method: "Exploración de corredores extendidos",
+          conditions: "Seguir los pasillos largos de Level 1 hasta que las tuberías cubran las paredes y suba la temperatura.",
+          procedure: "Transición continua hacia los túneles de mantenimiento de Level 2.",
+          risks: "Calor extremo y entidades agresivas en Level 2.",
+          reliability: "Confirmada (Progresión clásica Wikidot)",
+          sourceTitle: "Backrooms Wikidot — Level 1",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/level-1"
+        },
+        {
+          id: "conn-1-hub",
+          from: "lvl-1",
+          to: "the-hub",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Secuencia de puertas",
+          method: "Ruta de navegación exacta",
+          conditions: "Desde la entrada de Level 1: avanzar recto hasta el final de las escaleras, cruzar la puerta, recorrer 4 pasillos y abrir la puerta correcta.",
+          procedure: "Conduce directamente a la autopista subterránea de The Hub.",
+          risks: "Equivocarse de puerta puede llevar a zonas no cartografiadas.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — The Hub",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/the-hub"
+        },
+        {
+          id: "conn-hub-13",
+          from: "the-hub",
+          to: "lvl-13",
+          type: "wikidot",
+          continuity: "WIKIDOT",
+          label: "Puerta con llave",
+          method: "Acceso mediante Level Key",
+          conditions: "Poseer la llave correspondiente a Level 13 en The Hub.",
+          procedure: "Abrir la puerta numerada hacia los apartamentos.",
+          risks: "Bajo si se cuenta con la llave.",
+          reliability: "Confirmada en Wikidot",
+          sourceTitle: "Backrooms Wikidot — The Hub",
+          sourceUrl: "https://backrooms-wiki.wikidot.com/the-hub"
+        }
+      ]
+    };
+
+    /**
+     * ILUSTRACIONES ESQUEMÁTICAS DE ARCHIVO (SVG 100% OFFLINE)
+     */
+    function getSchematicSVG(type) {
+      switch (type) {
+        case "level0":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#2d2814"/>
+            <polygon points="0,0 110,32 110,98 0,130" fill="#463f1e" stroke="#6c6130"/>
+            <polygon points="320,0 210,32 210,98 320,130" fill="#3a3418" stroke="#6c6130"/>
+            <rect x="110" y="32" width="100" height="66" fill="#242010" stroke="#6c6130"/>
+            <polygon points="0,130 110,98 210,98 320,130" fill="#4a4021"/>
+            <rect x="130" y="10" width="60" height="8" fill="#fff7c2" opacity="0.9"/>
+            <rect x="142" y="24" width="36" height="5" fill="#fff7c2" opacity="0.7"/>
+            <text x="160" y="122" fill="#d8c97e" font-family="monospace" font-size="9" text-anchor="middle">REGISTRO VISUAL: LEVEL 0 // ZUMBIDO FLUORESCENTE 60Hz</text>
+          </svg>`;
+        case "level1":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#18191a"/>
+            <rect x="28" y="10" width="24" height="105" fill="#2e3133" stroke="#494d50"/>
+            <rect x="148" y="20" width="20" height="88" fill="#26292b" stroke="#494d50"/>
+            <rect x="268" y="10" width="24" height="105" fill="#2e3133" stroke="#494d50"/>
+            <rect x="70" y="82" width="34" height="26" fill="#4e3d28" stroke="#7a6040"/>
+            <rect x="195" y="88" width="28" height="20" fill="#4e3d28" stroke="#7a6040"/>
+            <rect x="0" y="104" width="320" height="26" fill="#232628" opacity="0.75"/>
+            <text x="160" y="122" fill="#a69f8c" font-family="monospace" font-size="9" text-anchor="middle">ESQUEMA ARQUITECTÓNICO: LEVEL 1 // ALMACÉN DE HORMIGÓN</text>
+          </svg>`;
+        case "manila":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#3a3324"/>
+            <rect x="55" y="18" width="210" height="88" fill="#524833" stroke="#857654"/>
+            <rect x="115" y="72" width="90" height="8" fill="#6e4f32"/>
+            <rect x="125" y="80" width="8" height="26" fill="#593f27"/>
+            <rect x="187" y="80" width="8" height="26" fill="#593f27"/>
+            <rect x="145" y="68" width="24" height="4" fill="#eae4d3"/>
+            <text x="160" y="122" fill="#d8c97e" font-family="monospace" font-size="9" text-anchor="middle">THE MANILA ROOM // SALA DE ORIENTACIÓN M.E.G.</text>
+          </svg>`;
+        case "level2":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#171412"/>
+            <line x1="0" y1="24" x2="320" y2="24" stroke="#6b4432" stroke-width="8"/>
+            <line x1="0" y1="42" x2="320" y2="42" stroke="#4d4f52" stroke-width="6"/>
+            <line x1="0" y1="88" x2="320" y2="88" stroke="#5e3b2b" stroke-width="10"/>
+            <circle cx="160" cy="64" r="14" fill="none" stroke="#b89e48" stroke-width="2"/>
+            <text x="160" y="122" fill="#e09f45" font-family="monospace" font-size="9" text-anchor="middle">LEVEL 2 // TÚNELES DE TUBERÍAS Y VAPOR A PRESIÓN</text>
+          </svg>`;
+        case "hub":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#151412"/>
+            <polygon points="40,115 135,45 185,45 280,115" fill="#232220" stroke="#444"/>
+            <line x1="160" y1="45" x2="160" y2="115" stroke="#d8c97e" stroke-width="2" stroke-dasharray="8,6"/>
+            <rect x="78" y="58" width="16" height="32" fill="#3b3123" stroke="#b89e48"/>
+            <rect x="226" y="58" width="16" height="32" fill="#3b3123" stroke="#b89e48"/>
+            <text x="160" y="124" fill="#d8c97e" font-family="monospace" font-size="9" text-anchor="middle">THE HUB // AUTOPISTA SUBTERRÁNEA DE CONEXIÓN</text>
+          </svg>`;
+        case "void":
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#050505"/>
+            <circle cx="160" cy="60" r="34" fill="none" stroke="#2c2a24" stroke-dasharray="3,4"/>
+            <text x="160" y="63" fill="#736d5d" font-family="monospace" font-size="10" text-anchor="middle">[ AUSENCIA DE GEOMETRÍA ]</text>
+            <text x="160" y="122" fill="#d46a6a" font-family="monospace" font-size="9" text-anchor="middle">THE VOID // EXTERIOR CONCEPTUAL</text>
+          </svg>`;
+        default:
+          return `<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="130" fill="#181611"/>
+            <rect x="30" y="20" width="260" height="82" fill="none" stroke="#4a4431" stroke-dasharray="5,4"/>
+            <text x="160" y="64" fill="#a69f8c" font-family="monospace" font-size="10" text-anchor="middle">REGISTRO CARTOGRÁFICO DE ARCHIVO</text>
+            <text x="160" y="122" fill="#7c6f42" font-family="monospace" font-size="9" text-anchor="middle">SIN FOTOGRAFÍA VERIFICADA EN ARCHIVO</text>
+          </svg>`;
+      }
+    }
+
+    /**
+     * ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+     */
+    const STORAGE_KEY_POSITIONS = "backrooms_cartography_positions_v2";
+    const STORAGE_KEY_VIEW = "backrooms_cartography_view_v2";
+
+    const INITIAL_COORDS = {};
+    BACKROOMS_DB.levels.forEach(lvl => {
+      INITIAL_COORDS[lvl.id] = { x: lvl.x, y: lvl.y };
+    });
+
+    const state = {
+      selectedNodeId: null,
+      selectedConnId: null,
+      activeTab: "general",
+      showLines: true,
+      onlyConnected: false,
+      searchQuery: "",
+      filterContinuity: "ALL",
+      filterDifficulty: "ALL",
+      filterConnType: "ALL",
+      panX: 0,
+      panY: 0,
+      zoom: 0.95,
+      isPanning: false,
+      panStartX: 0,
+      panStartY: 0,
+      draggingNodeId: null,
+      dragOffsetX: 0,
+      dragOffsetY: 0,
+      dragMoved: false
+    };
+
+    // Referencias DOM
+    const workspace = document.getElementById("workspace");
+    const mapStage = document.getElementById("mapStage");
+    const connectionsLayer = document.getElementById("connectionsLayer");
+    const nodesContainer = document.getElementById("nodesContainer");
+    const zoomReadout = document.getElementById("zoomReadout");
+    const inspectorDrawer = document.getElementById("inspectorDrawer");
+    const drawerCode = document.getElementById("drawerCode");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerAliases = document.getElementById("drawerAliases");
+    const drawerOverviewLabel = document.getElementById("drawerOverviewLabel");
+    const drawerOverviewText = document.getElementById("drawerOverviewText");
+    const drawerTabs = document.getElementById("drawerTabs");
+    const drawerBody = document.getElementById("drawerBody");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const optionsPopover = document.getElementById("optionsPopover");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2400);
+    }
+
+    function savePositionsToBrowser() {
+      try {
+        const data = {};
+        BACKROOMS_DB.levels.forEach(lvl => {
+          data[lvl.id] = { x: Math.round(lvl.x), y: Math.round(lvl.y) };
+        });
+        localStorage.setItem(STORAGE_KEY_POSITIONS, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function saveViewToBrowser() {
+      try {
+        localStorage.setItem(STORAGE_KEY_VIEW, JSON.stringify({
+          panX: Math.round(state.panX),
+          panY: Math.round(state.panY),
+          zoom: Number(state.zoom.toFixed(3))
+        }));
+      } catch (e) {}
+    }
+
+    function loadSavedFromBrowser() {
+      try {
+        const rawPos = localStorage.getItem(STORAGE_KEY_POSITIONS);
+        if (rawPos) {
+          const parsed = JSON.parse(rawPos);
+          BACKROOMS_DB.levels.forEach(lvl => {
+            if (parsed[lvl.id] && typeof parsed[lvl.id].x === "number" && typeof parsed[lvl.id].y === "number") {
+              lvl.x = parsed[lvl.id].x;
+              lvl.y = parsed[lvl.id].y;
+            }
+          });
+        }
+        const rawView = localStorage.getItem(STORAGE_KEY_VIEW);
+        if (rawView) {
+          const v = JSON.parse(rawView);
+          if (typeof v.panX === "number" && typeof v.panY === "number" && typeof v.zoom === "number") {
+            state.panX = v.panX;
+            state.panY = v.panY;
+            state.zoom = Math.max(0.35, Math.min(2.2, v.zoom));
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function applyTransform() {
+      mapStage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
+      saveViewToBrowser();
+    }
+
+    function centerOnLevel(levelId, targetZoom = 0.95) {
+      const lvl = BACKROOMS_DB.levels.find(l => l.id === levelId) || BACKROOMS_DB.levels[0];
+      const viewW = workspace.clientWidth || window.innerWidth;
+      const viewH = workspace.clientHeight || (window.innerHeight - 58);
+      const cardW = lvl.isCenter ? 272 : 236;
+      const cardH = 128;
+      state.zoom = targetZoom;
+      state.panX = (viewW / 2) - ((lvl.x + cardW / 2) * state.zoom);
+      state.panY = (viewH / 2) - ((lvl.y + cardH / 2) * state.zoom);
+      applyTransform();
+    }
+
+    function getConnectedNeighborIds(nodeId) {
+      const set = new Set([nodeId]);
+      BACKROOMS_DB.connections.forEach(c => {
+        if (c.from === nodeId) set.add(c.to);
+        if (c.to === nodeId) set.add(c.from);
+      });
+      return set;
+    }
+
+    function matchesFilters(lvl) {
+      if (state.filterContinuity !== "ALL" && lvl.continuity !== state.filterContinuity) {
+        return false;
+      }
+      if (state.filterDifficulty !== "ALL" && lvl.difficultyCategory !== state.filterDifficulty) {
+        return false;
+      }
+      if (state.searchQuery.trim() !== "") {
+        const q = state.searchQuery.toLowerCase();
+        const haystack = [
+          lvl.identification.number,
+          lvl.identification.name,
+          lvl.identification.aliases,
+          lvl.overview
+        ].join(" ").toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }
+
+    /**
+     * RENDERIZADO DE TARJETAS Y CONEXIONES SVG
+     */
+    function renderConnectionsOnly() {
+      connectionsLayer.innerHTML = "";
+      if (!state.showLines) return;
+
+      const visibleLevels = new Set();
+      BACKROOMS_DB.levels.forEach(lvl => {
+        if (matchesFilters(lvl)) visibleLevels.add(lvl.id);
+      });
+
+      const activeNeighbors = state.selectedNodeId ? getConnectedNeighborIds(state.selectedNodeId) : null;
+
+      BACKROOMS_DB.connections.forEach(conn => {
+        if (state.filterConnType !== "ALL" && conn.type !== state.filterConnType) return;
+        if (!visibleLevels.has(conn.from) || !visibleLevels.has(conn.to)) return;
+
+        const fromLvl = BACKROOMS_DB.levels.find(l => l.id === conn.from);
+        const toLvl = BACKROOMS_DB.levels.find(l => l.id === conn.to);
+        if (!fromLvl || !toLvl) return;
+
+        const isDirect = state.selectedNodeId && (conn.from === state.selectedNodeId || conn.to === state.selectedNodeId);
+        if (state.onlyConnected && state.selectedNodeId && !isDirect) return;
+
+        const fromW = fromLvl.isCenter ? 272 : 236;
+        const toW = toLvl.isCenter ? 272 : 236;
+        const cardH = 124;
+
+        const x1 = fromLvl.x + fromW / 2;
+        const y1 = fromLvl.y + cardH / 2;
+        const x2 = toLvl.x + toW / 2;
+        const y2 = toLvl.y + cardH / 2;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const cx1 = x1 + dx * 0.25 - dy * 0.08;
+        const cy1 = y1 + dy * 0.25 + dx * 0.08;
+        const cx2 = x2 - dx * 0.25 - dy * 0.08;
+        const cy2 = y2 - dy * 0.25 + dx * 0.08;
+
+        const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+
+        let strokeColor = "#78b87a";
+        let dashArray = "none";
+        if (conn.type === "fandom") {
+          strokeColor = "#6aa6d8";
+          dashArray = "7,5";
+        } else if (conn.type === "special") {
+          strokeColor = "#e09f45";
+          dashArray = "3,5";
+        } else if (conn.type === "uncertain") {
+          strokeColor = "#d46a6a";
+          dashArray = "6,6";
+        }
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "conn-group");
+        if (state.selectedConnId === conn.id) g.classList.add("selected");
+        if (state.selectedNodeId && !isDirect && activeNeighbors) {
+          g.classList.add("dimmed");
+        }
+
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hit.setAttribute("d", d);
+        hit.setAttribute("class", "conn-hit");
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "conn-path");
+        path.setAttribute("stroke", strokeColor);
+        if (dashArray !== "none") path.setAttribute("stroke-dasharray", dashArray);
+
+        const midX = (x1 + x2) / 2 - dy * 0.04;
+        const midY = (y1 + y2) / 2 + dx * 0.04;
+        const labelW = Math.max(82, conn.label.length * 6.6 + 14);
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", midX - labelW / 2);
+        rect.setAttribute("y", midY - 10);
+        rect.setAttribute("width", labelW);
+        rect.setAttribute("height", 20);
+        rect.setAttribute("class", "conn-label-bg");
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", midX);
+        text.setAttribute("y", midY);
+        text.setAttribute("class", "conn-label-text");
+        text.textContent = conn.label;
+
+        g.appendChild(hit);
+        g.appendChild(path);
+        g.appendChild(rect);
+        g.appendChild(text);
+
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openConnectionInspector(conn.id);
+        });
+
+        connectionsLayer.appendChild(g);
+      });
+    }
+
+    function renderMap() {
+      nodesContainer.innerHTML = "";
+      const activeNeighbors = state.selectedNodeId ? getConnectedNeighborIds(state.selectedNodeId) : null;
+
+      BACKROOMS_DB.levels.forEach(lvl => {
+        const visible = matchesFilters(lvl);
+        const card = document.createElement("article");
+        card.className = "node-card";
+        if (lvl.isCenter) card.classList.add("center-node");
+        if (state.selectedNodeId === lvl.id) card.classList.add("selected");
+        if (!visible) card.classList.add("hidden-by-filter");
+
+        if (state.selectedNodeId && activeNeighbors && !activeNeighbors.has(lvl.id)) {
+          if (state.onlyConnected) {
+            card.classList.add("hidden-by-filter");
+          } else {
+            card.classList.add("dimmed");
+          }
+        }
+
+        card.style.left = `${lvl.x}px`;
+        card.style.top = `${lvl.y}px`;
+        card.dataset.id = lvl.id;
+
+        card.innerHTML = `
+          <div class="node-top">
+            <span class="node-num">${lvl.identification.number}</span>
+            <span class="canon-pill canon-${lvl.continuity}">${lvl.continuity}</span>
+          </div>
+          <div class="node-title">${lvl.identification.name}</div>
+          <div class="node-summary">${lvl.overview}</div>
+          <div class="node-footer">
+            <span class="class-tag">${lvl.identification.survivalClass.split("(")[0].trim()}</span>
+            <span>${lvl.identification.status}</span>
+          </div>
+        `;
+
+        // Arrastre individual de tarjeta con guardado automático en localStorage
+        card.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          e.stopPropagation();
+          state.draggingNodeId = lvl.id;
+          state.dragMoved = false;
+          state.dragOffsetX = (e.clientX - state.panX) / state.zoom - lvl.x;
+          state.dragOffsetY = (e.clientY - state.panY) / state.zoom - lvl.y;
+          card.setPointerCapture(e.pointerId);
+        });
+
+        card.addEventListener("pointermove", (e) => {
+          if (state.draggingNodeId !== lvl.id) return;
+          const nextX = (e.clientX - state.panX) / state.zoom - state.dragOffsetX;
+          const nextY = (e.clientY - state.panY) / state.zoom - state.dragOffsetY;
+          if (Math.abs(nextX - lvl.x) > 3 || Math.abs(nextY - lvl.y) > 3) {
+            state.dragMoved = true;
+          }
+          lvl.x = Math.max(40, Math.min(2900, nextX));
+          lvl.y = Math.max(40, Math.min(2200, nextY));
+          card.style.left = `${lvl.x}px`;
+          card.style.top = `${lvl.y}px`;
+          renderConnectionsOnly();
+        });
+
+        card.addEventListener("pointerup", () => {
+          if (state.draggingNodeId === lvl.id) {
+            state.draggingNodeId = null;
+            if (state.dragMoved) {
+              savePositionsToBrowser();
+              showToast(`Posición guardada: ${lvl.identification.number}`);
+            } else {
+              handleCardClick(lvl.id);
+            }
+          }
+        });
+
+        nodesContainer.appendChild(card);
+      });
+
+      renderConnectionsOnly();
+    }
+
+    /**
+     * PANEL LATERAL DE INSPECCIÓN (FICHAS COMPLETAS Y CONEXIONES)
+     */
+    const LEVEL_TABS = [
+      { id: "general", label: "General y Entorno" },
+      { id: "entities", label: "Entidades" },
+      { id: "objects", label: "Objetos" },
+      { id: "security", label: "Seguridad y Comunidades" },
+      { id: "routes", label: "Entradas y Salidas" },
+      { id: "sources", label: "Fuentes" }
+    ];
+
+    function handleCardClick(levelId) {
+      if (state.selectedNodeId === levelId && inspectorDrawer.classList.contains("open")) {
+        closeInspector();
+        return;
+      }
+      state.selectedNodeId = levelId;
+      state.selectedConnId = null;
+      state.activeTab = "general";
+      openLevelInspector(levelId);
+      renderMap();
+    }
+
+    function openLevelInspector(levelId) {
+      const lvl = BACKROOMS_DB.levels.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      drawerCode.innerHTML = `${lvl.identification.number} <span class="canon-pill canon-${lvl.continuity}">${lvl.continuity}</span>`;
+      drawerTitle.textContent = lvl.identification.name;
+      drawerAliases.textContent = lvl.identification.aliases ? `También conocido como: ${lvl.identification.aliases}` : "";
+      drawerOverviewLabel.textContent = "Descripción General del Nivel";
+      drawerOverviewText.textContent = lvl.overview;
+
+      drawerTabs.style.display = "flex";
+      drawerTabs.innerHTML = "";
+      LEVEL_TABS.forEach(tab => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (state.activeTab === tab.id ? " active" : "");
+        btn.textContent = tab.label;
+        btn.addEventListener("click", () => {
+          state.activeTab = tab.id;
+          openLevelInspector(levelId);
+        });
+        drawerTabs.appendChild(btn);
+      });
+
+      renderLevelTabContent(lvl);
+      inspectorDrawer.classList.add("open");
+      inspectorDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function renderLevelTabContent(lvl) {
+      drawerBody.scrollTop = 0;
+
+      if (state.activeTab === "general") {
+        drawerBody.innerHTML = `
+          <div class="visual-schematic">
+            ${getSchematicSVG(lvl.visualType)}
+            <div class="visual-caption">Representación esquemática de archivo (${lvl.identification.number})</div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Identificación Oficial</div>
+            <div class="kv-grid">
+              <span class="kv-key">Número / Código:</span><span class="kv-val">${lvl.identification.number}</span>
+              <span class="kv-key">Nombre:</span><span class="kv-val">${lvl.identification.name}</span>
+              <span class="kv-key">Apodos:</span><span class="kv-val">${lvl.identification.aliases || "No documentado"}</span>
+              <span class="kv-key">Continuidad:</span><span class="kv-val">${lvl.identification.continuityLabel}</span>
+              <span class="kv-key">Supervivencia:</span><span class="kv-val">${lvl.identification.survivalClass}</span>
+              <span class="kv-key">Estado:</span><span class="kv-val">${lvl.identification.status}</span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Descripción del Entorno</div>
+            <div class="field-block"><span class="field-label">Apariencia General</span><p class="field-text">${lvl.environment.appearance}</p></div>
+            <div class="field-block"><span class="field-label">Arquitectura y Distribución</span><p class="field-text">${lvl.environment.architecture}</p></div>
+            <div class="field-block"><span class="field-label">Iluminación</span><p class="field-text">${lvl.environment.lighting}</p></div>
+            <div class="field-block"><span class="field-label">Temperatura y Clima</span><p class="field-text">${lvl.environment.climate}</p></div>
+            <div class="field-block"><span class="field-label">Sonidos Ambientales</span><p class="field-text">${lvl.environment.sounds}</p></div>
+            <div class="field-block"><span class="field-label">Fenómenos Anómalos</span><p class="field-text">${lvl.environment.anomalies}</p></div>
+            <div class="field-block"><span class="field-label">Características Especiales</span><p class="field-text">${lvl.environment.specialFeatures}</p></div>
+            <div class="field-block"><span class="field-label">Variaciones Conocidas</span><p class="field-text">${lvl.environment.variations}</p></div>
+          </div>
+        `;
+      } else if (state.activeTab === "entities") {
+        const listHTML = lvl.entities.list.length
+          ? lvl.entities.list.map(ent => `
+              <div class="sub-item-box">
+                <div class="sub-item-header">
+                  <span>${ent.name}</span>
+                  <span class="badge-mini">Peligro: ${ent.danger}</span>
+                </div>
+                <div class="field-text"><strong>Frecuencia:</strong> ${ent.frequency}</div>
+                <div class="field-text"><strong>Descripción:</strong> ${ent.description}</div>
+                <div class="field-text"><strong>Comportamiento:</strong> ${ent.behavior}</div>
+                <div class="field-text" style="color:var(--wallpaper-yellow);"><strong>Advertencia:</strong> ${ent.warning}</div>
+              </div>
+            `).join("")
+          : `<p class="field-text">No se documentan entidades confirmadas en este nivel.</p>`;
+
+        drawerBody.innerHTML = `
+          <div class="info-card">
+            <div class="info-card-title">Registro de Entidades</div>
+            <p class="field-text">${lvl.entities.summary}</p>
+            ${listHTML}
+          </div>
+        `;
+      } else if (state.activeTab === "objects") {
+        const itemsHTML = lvl.objects.items.length
+          ? lvl.objects.items.map(obj => `
+              <div class="sub-item-box">
+                <div class="sub-item-header">
+                  <span>${obj.name}</span>
+                  <span class="badge-mini">${obj.category}</span>
+                </div>
+                <div class="field-text"><strong>Obtención / Estado:</strong> ${obj.condition}</div>
+                <div class="field-text"><strong>Seguridad / Riesgo:</strong> ${obj.danger}</div>
+              </div>
+            `).join("")
+          : `<p class="field-text">No hay objetos o recursos documentados en este nivel.</p>`;
+
+        drawerBody.innerHTML = `
+          <div class="info-card">
+            <div class="info-card-title">Objetos, Alimentos y Recursos</div>
+            <p class="field-text">${lvl.objects.summary}</p>
+            ${itemsHTML}
+          </div>
+        `;
+      } else if (state.activeTab === "security") {
+        const groupsHTML = lvl.communities.groups.length
+          ? lvl.communities.groups.map(g => `
+              <div class="sub-item-box">
+                <div class="sub-item-header"><span>${g.name}</span></div>
+                <div class="field-text">${g.role}</div>
+              </div>
+            `).join("")
+          : `<p class="field-text">No existen bases, colonias ni organizaciones confirmadas en este nivel.</p>`;
+
+        drawerBody.innerHTML = `
+          <div class="info-card">
+            <div class="info-card-title">Seguridad y Supervivencia</div>
+            <div class="kv-grid">
+              <span class="kv-key">Dificultad:</span><span class="kv-val">${lvl.security.difficulty}</span>
+              <span class="kv-key">Seguridad General:</span><span class="kv-val">${lvl.security.generalSafety}</span>
+              <span class="kv-key">Estabilidad:</span><span class="kv-val">${lvl.security.stability}</span>
+              <span class="kv-key">Colonización:</span><span class="kv-val">${lvl.security.coloniesPossible}</span>
+            </div>
+            <div class="field-block"><span class="field-label">Riesgos Principales</span><p class="field-text">${lvl.security.mainRisks}</p></div>
+            <div class="field-block"><span class="field-label">Recomendaciones</span><p class="field-text">${lvl.security.recommendations}</p></div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Comunidades y Organizaciones</div>
+            <p class="field-text">${lvl.communities.summary}</p>
+            ${groupsHTML}
+          </div>
+        `;
+      } else if (state.activeTab === "routes") {
+        const entriesHTML = lvl.entries.map(en => `
+          <div class="sub-item-box">
+            <div class="sub-item-header">
+              <span>Desde: ${en.origin}</span>
+              <span class="badge-mini">${en.probability}</span>
+            </div>
+            <div class="field-text"><strong>Método:</strong> ${en.method}</div>
+            <div class="field-text"><strong>Condiciones:</strong> ${en.conditions}</div>
+          </div>
+        `).join("");
+
+        const exitsHTML = lvl.exits.map(ex => {
+          const existsInMap = ex.targetId && BACKROOMS_DB.levels.some(l => l.id === ex.targetId);
+          return `
+            <div class="sub-item-box">
+              <div class="sub-item-header">
+                <span>Hacia: ${ex.destination}</span>
+                <span class="badge-mini">${ex.stability}</span>
+              </div>
+              <div class="field-text"><strong>Método:</strong> ${ex.method}</div>
+              <div class="field-text"><strong>Condiciones:</strong> ${ex.conditions}</div>
+              <div class="field-text" style="color:var(--wallpaper-yellow);"><strong>Advertencia:</strong> ${ex.warning}</div>
+              ${existsInMap ? `<button type="button" class="route-jump-btn" data-jump="${ex.targetId}">Ir a ${ex.destination} ➔</button>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        drawerBody.innerHTML = `
+          <div class="info-card">
+            <div class="info-card-title">Entradas Documentadas</div>
+            ${entriesHTML || `<p class="field-text">No documentado.</p>`}
+          </div>
+          <div class="info-card">
+            <div class="info-card-title">Salidas Documentadas</div>
+            ${exitsHTML || `<p class="field-text">No documentado.</p>`}
+          </div>
+        `;
+
+        drawerBody.querySelectorAll("[data-jump]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-jump");
+            state.selectedNodeId = target;
+            state.selectedConnId = null;
+            state.activeTab = "general";
+            openLevelInspector(target);
+            renderMap();
+            centerOnLevel(target, state.zoom);
+          });
+        });
+      } else if (state.activeTab === "sources") {
+        const srcHTML = lvl.sources.map(s => `
+          <div class="sub-item-box">
+            <div class="field-text"><strong>${s.title}</strong></div>
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="source-link">${s.url}</a>
+          </div>
+        `).join("");
+
+        drawerBody.innerHTML = `
+          <div class="info-card">
+            <div class="info-card-title">Fuentes y Verificación Documental</div>
+            <p class="field-text">Continuidad de origen: <strong>${lvl.identification.continuityLabel}</strong></p>
+            ${srcHTML}
+          </div>
+        `;
+      }
+    }
+
+    function openConnectionInspector(connId) {
+      const conn = BACKROOMS_DB.connections.find(c => c.id === connId);
+      if (!conn) return;
+
+      const fromLvl = BACKROOMS_DB.levels.find(l => l.id === conn.from);
+      const toLvl = BACKROOMS_DB.levels.find(l => l.id === conn.to);
+
+      state.selectedConnId = connId;
+      state.selectedNodeId = null;
+      renderMap();
+
+      drawerCode.innerHTML = `CONEXIÓN DOCUMENTADA <span class="canon-pill canon-${conn.continuity}">${conn.continuity}</span>`;
+      drawerTitle.textContent = `${fromLvl ? fromLvl.identification.number : conn.from} ➔ ${toLvl ? toLvl.identification.number : conn.to}`;
+      drawerAliases.textContent = `${fromLvl ? fromLvl.identification.name : ""} hacia ${toLvl ? toLvl.identification.name : ""}`;
+      drawerOverviewLabel.textContent = "Método de Transición";
+      drawerOverviewText.textContent = `${conn.method} — ${conn.conditions}`;
+
+      drawerTabs.style.display = "none";
+      drawerBody.innerHTML = `
+        <div class="info-card">
+          <div class="info-card-title">Ficha Técnica de la Ruta</div>
+          <div class="kv-grid">
+            <span class="kv-key">Origen:</span><span class="kv-val">${fromLvl ? `${fromLvl.identification.number} (${fromLvl.identification.name})` : conn.from}</span>
+            <span class="kv-key">Destino:</span><span class="kv-val">${toLvl ? `${toLvl.identification.number} (${toLvl.identification.name})` : conn.to}</span>
+            <span class="kv-key">Continuidad:</span><span class="kv-val">${conn.continuity}</span>
+            <span class="kv-key">Fiabilidad:</span><span class="kv-val">${conn.reliability}</span>
+          </div>
+          <div class="field-block"><span class="field-label">Descripción del Procedimiento</span><p class="field-text">${conn.procedure}</p></div>
+          <div class="field-block"><span class="field-label">Riesgos Conocidos</span><p class="field-text" style="color:var(--wallpaper-yellow);">${conn.risks}</p></div>
+          <div class="field-block">
+            <span class="field-label">Fuente Verificada</span>
+            <a href="${conn.sourceUrl}" target="_blank" rel="noopener noreferrer" class="source-link">${conn.sourceTitle}</a>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            ${fromLvl ? `<button type="button" class="route-jump-btn" id="jumpOriginBtn">Ver ${fromLvl.identification.number}</button>` : ""}
+            ${toLvl ? `<button type="button" class="route-jump-btn" id="jumpDestBtn">Ver ${toLvl.identification.number}</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      const jumpOriginBtn = document.getElementById("jumpOriginBtn");
+      if (jumpOriginBtn) {
+        jumpOriginBtn.addEventListener("click", () => handleCardClick(fromLvl.id));
+      }
+      const jumpDestBtn = document.getElementById("jumpDestBtn");
+      if (jumpDestBtn) {
+        jumpDestBtn.addEventListener("click", () => handleCardClick(toLvl.id));
+      }
+
+      inspectorDrawer.classList.add("open");
+      inspectorDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeInspector() {
+      state.selectedNodeId = null;
+      state.selectedConnId = null;
+      inspectorDrawer.classList.remove("open");
+      inspectorDrawer.setAttribute("aria-hidden", "true");
+      renderMap();
+    }
+
+    /**
+     * NAVEGACIÓN EN EL LIENZO (PAN Y ZOOM CON RATÓN Y TÁCTIL)
+     */
+    workspace.addEventListener("pointerdown", (e) => {
+      if (e.target !== workspace && e.target !== mapStage && e.target !== connectionsLayer) return;
+      state.isPanning = true;
+      state.panStartX = e.clientX - state.panX;
+      state.panStartY = e.clientY - state.panY;
+      workspace.classList.add("grabbing");
+      optionsPopover.classList.remove("open");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.isPanning) return;
+      state.panX = e.clientX - state.panStartX;
+      state.panY = e.clientY - state.panStartY;
+      applyTransform();
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (state.isPanning) {
+        const moved = Math.abs((e.clientX - state.panStartX) - state.panX) > 4;
+        state.isPanning = false;
+        workspace.classList.remove("grabbing");
+        if (!moved && (e.target === workspace || e.target === mapStage || e.target === connectionsLayer)) {
+          if (inspectorDrawer.classList.contains("open")) {
+            closeInspector();
+          }
+        }
+      }
+    });
+
+    workspace.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = workspace.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const worldX = (mouseX - state.panX) / state.zoom;
+      const worldY = (mouseY - state.panY) / state.zoom;
+
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const newZoom = Math.max(0.35, Math.min(2.2, state.zoom * factor));
+
+      state.zoom = newZoom;
+      state.panX = mouseX - worldX * state.zoom;
+      state.panY = mouseY - worldY * state.zoom;
+      applyTransform();
+    }, { passive: false });
+
+    /**
+     * EVENTOS DE CONTROLES, FILTROS, JSON Y DESCARGA AUTÓNOMA
+     */
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeInspector);
+
+    document.getElementById("btnCenterZero").addEventListener("click", () => {
+      centerOnLevel("lvl-0", 0.95);
+      showToast("Vista centrada en Level 0");
+    });
+
+    document.getElementById("btnResetOrder").addEventListener("click", () => {
+      BACKROOMS_DB.levels.forEach(lvl => {
+        if (INITIAL_COORDS[lvl.id]) {
+          lvl.x = INITIAL_COORDS[lvl.id].x;
+          lvl.y = INITIAL_COORDS[lvl.id].y;
+        }
+      });
+      try {
+        localStorage.removeItem(STORAGE_KEY_POSITIONS);
+        localStorage.removeItem(STORAGE_KEY_VIEW);
+      } catch (e) {}
+      renderMap();
+      centerOnLevel("lvl-0", 0.95);
+      showToast("Orden inicial restaurado");
+    });
+
+    document.getElementById("btnZoomIn").addEventListener("click", () => {
+      state.zoom = Math.min(2.2, state.zoom * 1.15);
+      applyTransform();
+    });
+
+    document.getElementById("btnZoomOut").addEventListener("click", () => {
+      state.zoom = Math.max(0.35, state.zoom / 1.15);
+      applyTransform();
+    });
+
+    document.getElementById("btnToggleOptions").addEventListener("click", (e) => {
+      e.stopPropagation();
+      optionsPopover.classList.toggle("open");
+    });
+
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value;
+      searchClear.classList.toggle("visible", state.searchQuery.length > 0);
+      renderMap();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      searchClear.classList.remove("visible");
+      renderMap();
+    });
+
+    document.getElementById("filterContinuity").addEventListener("change", (e) => {
+      state.filterContinuity = e.target.value;
+      renderMap();
+    });
+
+    document.getElementById("filterDifficulty").addEventListener("change", (e) => {
+      state.filterDifficulty = e.target.value;
+      renderMap();
+    });
+
+    document.getElementById("filterConnType").addEventListener("change", (e) => {
+      state.filterConnType = e.target.value;
+      renderConnectionsOnly();
+    });
+
+    const btnToggleLines = document.getElementById("btnToggleLines");
+    btnToggleLines.addEventListener("click", () => {
+      state.showLines = !state.showLines;
+      btnToggleLines.textContent = `Líneas: ${state.showLines ? "ON" : "OFF"}`;
+      btnToggleLines.classList.toggle("active", state.showLines);
+      renderConnectionsOnly();
+    });
+
+    const btnOnlyConnected = document.getElementById("btnOnlyConnected");
+    btnOnlyConnected.addEventListener("click", () => {
+      state.onlyConnected = !state.onlyConnected;
+      btnOnlyConnected.textContent = `Solo vecinos: ${state.onlyConnected ? "ON" : "OFF"}`;
+      btnOnlyConnected.classList.toggle("active", state.onlyConnected);
+      renderMap();
+    });
+
+    // Gestión de JSON
+    const jsonModal = document.getElementById("jsonModal");
+    const jsonTextarea = document.getElementById("jsonTextarea");
+
+    document.getElementById("btnOpenJson").addEventListener("click", () => {
+      optionsPopover.classList.remove("open");
+      jsonTextarea.value = JSON.stringify(BACKROOMS_DB, null, 2);
+      jsonModal.classList.add("open");
+    });
+
+    document.getElementById("btnCloseJson").addEventListener("click", () => {
+      jsonModal.classList.remove("open");
+    });
+
+    document.getElementById("btnCopyJson").addEventListener("click", () => {
+      jsonTextarea.select();
+      document.execCommand("copy");
+      showToast("JSON copiado al portapapeles");
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!Array.isArray(parsed.levels) || !Array.isArray(parsed.connections)) {
+          throw new Error("Formato JSON inválido (faltan levels o connections)");
+        }
+        BACKROOMS_DB.levels = parsed.levels;
+        BACKROOMS_DB.connections = parsed.connections;
+        savePositionsToBrowser();
+        closeInspector();
+        renderMap();
+        jsonModal.classList.remove("open");
+        showToast(`Base de datos actualizada (${parsed.levels.length} niveles)`);
+      } catch (err) {
+        showToast("Error JSON: " + err.message);
+      }
+    });
+
+    // Descarga directa del archivo HTML autónomo
+    document.getElementById("btnDownloadHtml").addEventListener("click", () => {
+      optionsPopover.classList.remove("open");
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backrooms-mapa-conceptual.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Archivo HTML descargado");
+    });
+
+    // Inicialización inmediata
+    function init() {
+      const hadSavedView = loadSavedFromBrowser();
+      renderMap();
+      if (hadSavedView) {
+        applyTransform();
+      } else {
+        centerOnLevel("lvl-0", 0.95);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
