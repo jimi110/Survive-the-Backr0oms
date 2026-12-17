@@ -23,3 +23,14 @@
 Los iconos de objeto del inventario se generan solos como una foto del modelo 3D (no hace falta icono). En la pausa solo salen Continuar, Ajustes y Volver al menú principal.
 
 **Generador a medida**: `generate(cx,cz,hh,api)` devuelve `{walls,pillars,lights,props}`: paredes `[x,z,vertical,longitud?]`, pilares `[x,z,tamaño?]`, luces `[x,z,apagada,cuadrada,roja]`. El Nivel 0 usa bloques de 16 m con pasillos de 2,4 m (mira `level0.js`). La salida puede indicar `len` para su longitud.
+
+## Sistemas nuevos
+**Salidas**: cada nivel define `exits:[{to,kind,label,minVisited,place,tint?,final?}]`. Tipos: `wall` (pared que parpadea), `door` (puerta metálica) y `zone` (zona que se cruza andando; el ambiente cambia poco a poco con `tint`). Si el nivel de destino no está registrado, la salida no aparece (salvo `final:true`, que muestra una pantalla final con `endText`). Para un nivel nuevo basta con `BK.registerLevel` y añadir su `<script>` en index.html y su nombre en sw.js.
+
+**Entidades**: `entities.js`. `BK.registerEntity({id,name,ai,speed,dmg,...,build})` y en el nivel `ents:[{id,every:[min,max],max,dark?}]` (`dark:true` = solo durante los apagones). `ai`: stalker, weep (solo avanza si no la miras), chase (`shy`: retrocede si la miras) y wander.
+
+**Infecciones y clima**: `api.infect('moho',segundos)` y `api.cure()` (el botiquín cura). Propiedades de nivel: `cold:true` (frío; el calor de las lámparas encendidas protege), `hot:true` (más sed), `water:{...}` (moqueta inundada), `mono:true` (escala de grises), `blackout:{every,dur}` (apagones), `void:{after,to}` (caída sin fin), `h` (altura del techo), `lampY`, `spawn:[x,z]`, `lat` (retícula para zonas).
+
+**Generadores**: `BK.gen.blocks` (bloques con pasillos, salas de pilares y laberintos), `BK.gen.hangar` (almacén colosal) y `BK.gen.maze`. Pueden devolver `walls, pillars, lights, props, solids, decor`.
+
+**Modo retro**: por defecto activado (Ajustes). Baja la resolución interna, texturas sin suavizar y filtro VHS.

@@ -15,6 +15,22 @@ const leather=(x,w,h)=>{x.fillStyle='#6b4a2a';x.fillRect(0,0,w,h);const r=tx.prn
  x.strokeStyle='rgba(215,180,120,.5)';x.setLineDash([6,5]);x.lineWidth=2;x.strokeRect(14,14,w-28,h-28);x.setLineDash([])};
 const cross=(x,s)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,s,s);x.fillStyle='#c4271f';x.fillRect(s*.4,s*.16,s*.2,s*.68);x.fillRect(s*.16,s*.4,s*.68,s*.2)};
 return{
+ // Puerta metálica con marco y cartel (se monta en una pared; el motor añade el trozo de pared)
+ door:(label='SALIDA')=>{const g=new T.Group(),m=ph({color:0x5d6a60,shininess:80,specular:0x99b8a8}),f=ph({color:0x2b302d,shininess:30}),sg=ph({map:lab(128,64,(x,w,h)=>{x.fillStyle='#e9e6d6';x.fillRect(0,0,w,h);x.fillStyle='#1d3a22';x.font='bold 24px Arial,sans-serif';x.textAlign='center';x.fillText(label,w/2,42)}),side:T.DoubleSide});
+  const panel=new T.Mesh(new T.BoxGeometry(.9,2.05,.36),m);panel.position.y=1.025;g.add(panel);
+  [[0,2.1,1.1,.1],[-.5,1.05,.1,2.1],[.5,1.05,.1,2.1]].forEach(([x,y,w,h])=>{const q=new T.Mesh(new T.BoxGeometry(w,h,.4),f);q.position.set(x,y,0);g.add(q)});
+  const hd=new T.Mesh(new T.BoxGeometry(.16,.03,.52),ph({color:0xc9c9c0,shininess:90}));hd.position.set(.3,1,0);g.add(hd);
+  for(const z of[.183,-.183]){const s=new T.Mesh(new T.PlaneGeometry(.34,.14),sg);s.position.set(0,1.75,z);s.rotation.y=z>0?0:Math.PI;g.add(s)}return g},
+ // Habitación normal del prólogo: el suelo son baldosas que luego ceden (userData.tiles)
+ room:()=>{const g=new T.Group(),W=ph({color:0xeae5d8,shininess:5}),tiles=[],bx=(w,h,d,x,y,z,mt)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),mt);q.position.set(x,y,z);g.add(q);return q};
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){const k=.88+((i*7+j*3)%5)*.04,q=new T.Mesh(new T.BoxGeometry(.99,.08,.99),ph({color:new T.Color(0x9a6b3e).multiplyScalar(k),shininess:35}));q.position.set(-2+i,-.04,-1.5+j);g.add(q);tiles.push(q)}
+  bx(5,.05,4,0,2.6,0,W);bx(5,2.6,.1,0,1.3,2,W);bx(.1,2.6,4,-2.5,1.3,0,W);bx(.1,2.6,4,2.5,1.3,0,W);
+  bx(1.6,2.6,.1,-1.7,1.3,-2,W);bx(1.6,2.6,.1,1.7,1.3,-2,W);bx(1.8,.5,.1,0,2.35,-2,W);bx(1.8,1,.1,0,.5,-2,W);
+  const gl=new T.Mesh(new T.PlaneGeometry(1.8,1.1),new T.MeshBasicMaterial({color:0xdcecff}));gl.position.set(0,1.55,-2.06);g.add(gl);
+  const fr=ph({color:0xf4f2ea});bx(1.9,.06,.14,0,2.1,-2,fr);bx(1.9,.06,.14,0,1,-2,fr);bx(.06,1.1,.14,-.9,1.55,-2,fr);bx(.06,1.1,.14,.9,1.55,-2,fr);bx(.04,1.1,.14,0,1.55,-2,fr);
+  bx(1.6,.3,2,1.55,.15,-.95,ph({color:0x6b4a2a,shininess:20}));bx(1.5,.2,1.9,1.55,.4,-.95,ph({color:0xf1efe8}));bx(1.5,.06,1.2,1.55,.52,-.55,ph({color:0x6f8296}));bx(.6,.12,.4,1.55,.55,-1.7,ph({color:0xffffff}));
+  bx(.5,.5,.4,.45,.25,-1.8,ph({color:0x7a5230,shininess:25}));const lamp=new T.Mesh(new T.SphereGeometry(.09,12,10),new T.MeshBasicMaterial({color:0xffe2a8}));lamp.position.set(.45,.62,-1.8);g.add(lamp);
+  bx(.6,2,1.2,-2.15,1,-.2,ph({color:0xd8d2c0,shininess:15}));g.userData.tiles=tiles;return g},
  // Botella de cristal con agua de almendras, etiqueta y tapón dorado
  almond:()=>{const g=new T.Group(),glass=ph({color:0xd8e4cf,transparent:true,opacity:.42,shininess:120,specular:0xffffff,side:T.DoubleSide,depthWrite:false});
   const body=new T.Mesh(new T.LatheGeometry(P([[0,0],[.028,0],[.034,.006],[.0345,.04],[.0345,.15],[.032,.17],[.022,.19],[.0155,.205],[.0145,.235],[.0165,.24],[0,.24]]),32),glass);

@@ -24,6 +24,7 @@
   <label>MENTE<b><i id="bSa"></i></b></label>
   <label id="stamL">RESIST.<b><i id="bSt"></i></b></label>
 </div>
+<div id="hurt"></div><div id="vhs"></div><div id="fx"></div><div id="skipHint">Pulsa cualquier tecla o toca la pantalla para saltar</div>
 <div id="prompt"></div><div id="toast"></div><pre id="dev"></pre>
 <div id="intro"><p id="introT"></p></div>
 <div id="overlay">
@@ -42,6 +43,7 @@
     <label>Campo de visión<input id="cFov" type="range" min="60" max="100"></label>
     <label>Calidad gráfica<select id="cQ"><option value=".5">Retro</option><option value=".7">Media</option><option value=".85">Alta</option><option value="1">Máxima</option></select></label>
     <label>Volumen<input id="cVol" type="range" min="0" max="1" step=".05"></label>
+    <label>Modo retro (VHS)<input id="cRetro" type="checkbox"></label>
     <label>Reducir parpadeos<input id="cCalm" type="checkbox"></label>
     <label>Conservar inventario al morir<input id="cKeep" type="checkbox"></label>
     <p class="desktop hint">WASD mover · Ratón mirar · Shift correr · E interactuar · B bolsa · Clic usar · G soltar · Tab estado · F3 depuración</p><p class="mobile hint">Joystick izquierdo para moverte · Desliza a la derecha para mirar</p>
@@ -68,9 +70,23 @@
 <script src="main.js"></script>
 <script src="textures.js"></script>
 <script src="models.js"></script>
+<script src="gen.js"></script>
+<script src="entities.js"></script>
 <script src="items.js"></script>
 <script src="level0.js"></script>
+<script src="level0_1.js"></script>
+<script src="level0_2.js"></script>
+<script src="level0_3.js"></script>
+<script src="level0_11.js"></script>
 <script src="level1.js"></script>
+<script src="manila.js"></script>
+<script src="level2.js"></script>
+<script src="the_hub.js"></script>
+<script src="level13.js"></script>
+<script src="level27.js"></script>
+<script src="level_m1.js"></script>
+<script src="level427.js"></script>
+<script src="void.js"></script>
 <script>BK.start();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn("SW:",e));</script>
 </body>
 </html>
