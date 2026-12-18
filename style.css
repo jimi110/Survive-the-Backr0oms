@@ -95,3 +95,23 @@ body.retro #vhs{display:block}
 #skipHint{display:none;position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;z-index:9;font-size:.7rem;opacity:.55;letter-spacing:.1em;pointer-events:none}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 40%,rgba(170,10,10,.6) 100%);opacity:0;transition:opacity .25s}#hurt.on{opacity:1}
 #fx{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));z-index:3;font-size:.65rem;letter-spacing:.08em;color:#e8a070;pointer-events:none}
+
+/* VHS real en el motor: se quitan el filtro CSS antiguo, el HUD fijo y el pixelado forzado */
+#vhs,#hud,#fx{display:none!important}
+body.vhs #game{image-rendering:auto}
+#touchUI #runBtn,#touchUI #pauseBtn,#touchUI #bagBtn,#touchUI #hpBtn,#touchUI #eBtn,#touchUI #heldBtns div{opacity:.38}
+
+/* Ficha del nivel, mapa, bolsa y avisos */
+#toast{z-index:12}
+#lvlCard{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-12px);width:min(540px,92vw);z-index:7;background:rgba(10,8,2,.84);border:1px solid rgba(217,200,106,.45);padding:10px 14px;font-size:.72rem;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;text-align:left}
+#lvlCard.on{opacity:1;transform:translateX(-50%)}
+#lvlCard small{opacity:.65;letter-spacing:.15em}#lvlCard b{display:block;font-size:.95rem;letter-spacing:.1em;margin:2px 0 4px}#lvlCard p{margin:3px 0}#lvlCard u{text-decoration:none;color:#e8a070;letter-spacing:.08em}
+#lvlMap{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,4,0,.96);z-index:8;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);overflow:auto;touch-action:pan-y}
+#mapCv{width:min(1000px,98vw);height:auto;border:1px solid rgba(217,200,106,.3)}
+#mapInfo{margin:.6em 0;font-size:.8rem;max-width:min(900px,96vw);text-align:center;min-height:3.2em}#lvlMap .row{display:flex;flex-wrap:wrap;justify-content:center}
+#bag{background:linear-gradient(#2e1f12,#1a110a);border:1px solid #7a5a36;box-shadow:0 6px 24px rgba(0,0,0,.6),inset 0 0 18px rgba(0,0,0,.5);border-radius:10px;padding:12px 14px}
+#bagSlots{grid-template-columns:repeat(6,58px);gap:7px}
+.bs{width:58px;height:58px;border:1px solid rgba(160,120,70,.45);background:radial-gradient(#241709,#150e06);border-radius:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+.bs.sel{border-color:#ffd870;box-shadow:0 0 12px rgba(255,216,112,.55),inset 0 2px 6px rgba(0,0,0,.5);background:radial-gradient(#3a2812,#1c1208)}
+.bs small{background:#000a;border-radius:6px;padding:0 4px;font-size:.62rem}
+#bagInfo{font-size:.78rem;max-width:380px;line-height:1.35}#bagInfo i{opacity:.55;font-size:.68rem}

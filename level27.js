@@ -1,7 +1,7 @@
 // NIVEL 27 — Woodrooms: salas forradas de madera, cálidas y silenciosas.
 const G27=BK.gen.blocks({B:24,N:8,Cw:3,hall:.35,maze:.45,lightP:.5,dead:.15,cartel:.15});
 BK.registerLevel({
- id:'level27',name:'Level 27',sub:'Woodrooms',lat:24,
+ id:'level27',info:{"cls": "Clase 1", "desc": "Woodrooms: salas forradas de madera, cálidas y silenciosas.", "goal": "Busca una puerta que te devuelva al Nivel 0.", "danger": "El silencio desgasta la cordura."},name:'Level 27',sub:'Woodrooms',lat:24,
  fog:{color:0x6a4a2c,density:.045},ambient:{color:0xd8b078,intensity:.6},lightColor:0xffb060,panelColor:0xffc888,
  textures:()=>BK.tx.wood(),
  generate:G27,loot:{count:[4,6],table:{almond:.3,food:.3,med:.22,note:.18}},

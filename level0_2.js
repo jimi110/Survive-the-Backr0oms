@@ -1,7 +1,7 @@
 // NIVEL 0.2 — Remodeled Mess: Level 0 en obras, paredes de yeso a medio acabar. Apagadores y aglomerados.
 const G02=BK.gen.blocks({B:24,N:8,Cw:3,hall:.25,maze:.4,lightP:.5,dead:.25,cartel:.3});
 BK.registerLevel({
- id:'level0_2',name:'Level 0.2',sub:'Remodeled Mess',lat:24,
+ id:'level0_2',info:{"cls": "Clase 2", "desc": "Remodeled Mess: el Nivel 0 en obras, paredes de yeso a medio acabar.", "goal": "Busca zonas con papel pintado intacto (Nivel 0) o una puerta metálica (Nivel 1).", "danger": "Apagadores y aglomerados."},name:'Level 0.2',sub:'Remodeled Mess',lat:24,
  fog:{color:0xb4b09c,density:.04},ambient:{color:0xd8d4c0,intensity:.72},lightColor:0xfff8e0,panelColor:0xfffbea,
  textures:()=>BK.tx.office({wall:'#cfcdc4',floor:'#a8a290',ceil:'#e2ded0',peel:8}),
  generate:G02,loot:{count:[4,6],table:{almond:.3,food:.28,med:.2,note:.22}},

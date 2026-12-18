@@ -5,8 +5,8 @@ const G0=BK.gen.blocks({B:24,N:8,Cw:3,red:.06});
 // Si el nivel de destino aún no existe, la salida no aparece hasta que lo crees (basta con registrarlo).
 const X0=(to,kind,label,min,dmin,dmax,salt,extra)=>({to,kind,label,minVisited:min,place:kind==='zone'?a=>a.zoneAt(dmin,dmax,salt):a=>BK.gen.exitAt(G0,a,dmin,dmax,salt),...extra});
 BK.registerLevel({
- id:'level0',name:'Level 0',sub:'Threshold',lat:24,
- fog:{color:0xa89b4c,density:.045},ambient:{color:0xe0d28a,intensity:.7},lightColor:0xfff2b0,panelColor:0xfffbd0,
+ id:'level0',info:{"cls": "Clase 1 · seguro", "desc": "Laberinto de habitaciones y pasillos amarillos, moqueta húmeda y fluorescentes que zumban.", "goal": "Explora y busca la pared que parpadea (Nivel 1). También hay zonas que cambian poco a poco el ambiente.", "danger": "Sin entidades confirmadas. La soledad desgasta la cordura. No bebas de los charcos."},name:'Level 0',sub:'Threshold',lat:24,
+ fog:{color:0xb5a458,density:.04},ambient:{color:0xfff4d8,intensity:.6},lightColor:0xfff2b0,panelColor:0xfffbd0,
  intro:true,   // secuencia inicial: habitación normal, el suelo cede y caes desde arriba
  textures:()=>BK.tx.office(),
  generate:G0,

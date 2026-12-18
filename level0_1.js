@@ -1,7 +1,7 @@
 // NIVEL 0.1 — Zenith Station: ruinas rojizas con luz roja tenue. Sabuesos, sonrientes y ladrones de piel.
 const G01=BK.gen.blocks({B:24,N:8,Cw:3,hall:.3,maze:.4,lightP:.35,dead:.45,hallDead:.4,red:1,cartel:.1});
 BK.registerLevel({
- id:'level0_1',name:'Level 0.1',sub:'Zenith Station',lat:24,h:2.8,
+ id:'level0_1',info:{"cls": "Clase 3", "desc": "Zenith Station: ruinas rojizas con luz roja tenue.", "goal": "Vuelve hacia las zonas amarillas (Nivel 0) o encuentra una puerta metálica (Nivel 1).", "danger": "Sabuesos (retroceden si los miras), sonrientes y ladrones de piel."},name:'Level 0.1',sub:'Zenith Station',lat:24,h:2.8,
  fog:{color:0x3a1a16,density:.055},ambient:{color:0x7a4038,intensity:.5},lightColor:0xff4a30,panelColor:0xff6a48,
  textures:()=>BK.tx.office({wall:'#7a463e',floor:'#4f2c28',ceil:'#8a746c',mold:2,peel:3}),
  generate:G01,loot:{count:[3,5],table:{almond:.3,food:.28,med:.24,note:.18}},

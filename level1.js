@@ -2,7 +2,7 @@
 // Apagones periódicos: en la oscuridad aparecen los ladrones de piel y los apagadores. Salidas según el mapa conceptual.
 const G1=BK.gen.hangar({g:9,col:1.1,stack:.38,corr:.18,dead:.3});
 BK.registerLevel({
- id:'level1',name:'Level 1',sub:'Habitable Zone',lat:9,h:7.5,lampY:5.2,spawn:[0,4.5],
+ id:'level1',info:{"cls": "Clase 2", "desc": "Habitable Zone: hangar colosal de hormigón con columnas, contenedores, tuberías y pasillos de servicio.", "goal": "Recoge suministros. Busca la puerta de acero (The Hub) o sigue el calor hacia el Nivel 2.", "danger": "Los apagones atraen a ladrones de piel y apagadores. Sin rostros deambulando y sabuesos."},name:'Level 1',sub:'Habitable Zone',lat:9,h:7.5,lampY:5.2,spawn:[0,4.5],
  fog:{color:0x5a6066,density:.03},ambient:{color:0x9aa2aa,intensity:.6},lightColor:0xd8e8ff,panelColor:0xdfeaff,
  textures:()=>BK.tx.concrete(),
  generate:G1,

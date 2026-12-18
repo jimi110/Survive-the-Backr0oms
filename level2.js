@@ -1,7 +1,7 @@
 // NIVEL 2 — Pipe Dreams: pasillos largos, calurosos y llenos de tuberías. Hostil: sonrientes, sabuesos, ladrones de piel y desgraciados.
 const G2=BK.gen.blocks({B:24,N:8,Cw:2.6,hall:0,maze:.7,lightP:.3,dead:.4,pipes:true,cartel:.05});
 BK.registerLevel({
- id:'level2',name:'Level 2',sub:'Pipe Dreams',lat:24,h:3,hot:true,
+ id:'level2',info:{"cls": "Clase 3", "desc": "Pipe Dreams: pasillos largos, calurosos y llenos de tuberías.", "goal": "Avanza hacia zonas más frescas (Nivel 1) o busca una puerta hacia The Hub.", "danger": "Calor: la sed baja el doble de rápido. Sonrientes, sabuesos, ladrones de piel y desgraciados."},name:'Level 2',sub:'Pipe Dreams',lat:24,h:3,hot:true,
  fog:{color:0x6a3a24,density:.05},ambient:{color:0xc88a5a,intensity:.6},lightColor:0xffa060,panelColor:0xffb070,
  textures:()=>BK.tx.concrete({wall:'#7d6a5c',floor:'#4a3f38'}),
  generate:G2,loot:{count:[3,5],table:{almond:.4,food:.26,med:.2,note:.14}},

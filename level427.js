@@ -1,7 +1,7 @@
 // NIVEL 427 — arquitectura surrealista que cambia constantemente.
 const G427=BK.gen.blocks({B:24,N:8,Cw:3,hall:.3,maze:.4,lightP:.5,dead:.2,cartel:.2});
 BK.registerLevel({
- id:'level427',name:'Level 427',sub:'',lat:24,
+ id:'level427',info:{"cls": "Clase ?", "desc": "Arquitectura surrealista que cambia sin descanso.", "goal": "Camina hasta la zona que te devuelve al Nivel 0.", "danger": "Desorientación y pérdida de cordura."},name:'Level 427',sub:'',lat:24,
  fog:{color:0x6a5a88,density:.05},ambient:{color:0xb4a4d8,intensity:.65},lightColor:0xd0b8ff,panelColor:0xe0d0ff,
  textures:()=>BK.tx.office({wall:'#8a7aa8',floor:'#5a4a78',ceil:'#c8c0d8'}),
  generate:G427,loot:{count:[3,5],table:{almond:.3,food:.3,med:.2,note:.2}},

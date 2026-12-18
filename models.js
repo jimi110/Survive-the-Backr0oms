@@ -15,6 +15,15 @@ const leather=(x,w,h)=>{x.fillStyle='#6b4a2a';x.fillRect(0,0,w,h);const r=tx.prn
  x.strokeStyle='rgba(215,180,120,.5)';x.setLineDash([6,5]);x.lineWidth=2;x.strokeRect(14,14,w-28,h-28);x.setLineDash([])};
 const cross=(x,s)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,s,s);x.fillStyle='#c4271f';x.fillRect(s*.4,s*.16,s*.2,s*.68);x.fillRect(s*.16,s*.4,s*.68,s*.2)};
 return{
+ // Dispositivo de muñeca con pantalla LCD (userData.screen: canvas, contexto y textura que dibuja el motor)
+ wrist:()=>{const g=new T.Group(),dark=ph({color:0x1c1f22,shininess:60,specular:0x667788});
+  const arm=new T.Mesh(new T.BoxGeometry(.11,.1,.5),ph({color:0x3a3a34,shininess:6}));arm.position.set(0,-.02,.18);g.add(arm);
+  const strap=new T.Mesh(new T.BoxGeometry(.125,.03,.2),ph({color:0x15110d}));strap.position.set(0,.04,.05);g.add(strap);
+  const body=new T.Mesh(new T.BoxGeometry(.15,.035,.11),dark);body.position.set(0,.06,-.02);g.add(body);
+  const c=document.createElement('canvas');c.width=256;c.height=160;const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  const scr=new T.Mesh(new T.PlaneGeometry(.13,.085),new T.MeshBasicMaterial({map:tex,toneMapped:false}));scr.rotation.x=-Math.PI/2;scr.position.set(0,.0785,-.02);g.add(scr);
+  const bz=new T.Mesh(new T.BoxGeometry(.145,.004,.014),ph({color:0x9aa0a4,shininess:90}));bz.position.set(0,.079,-.075);g.add(bz);
+  g.userData.screen={c,x:c.getContext('2d'),tex};return g},
  // Puerta metálica con marco y cartel (se monta en una pared; el motor añade el trozo de pared)
  door:(label='SALIDA')=>{const g=new T.Group(),m=ph({color:0x5d6a60,shininess:80,specular:0x99b8a8}),f=ph({color:0x2b302d,shininess:30}),sg=ph({map:lab(128,64,(x,w,h)=>{x.fillStyle='#e9e6d6';x.fillRect(0,0,w,h);x.fillStyle='#1d3a22';x.font='bold 24px Arial,sans-serif';x.textAlign='center';x.fillText(label,w/2,42)}),side:T.DoubleSide});
   const panel=new T.Mesh(new T.BoxGeometry(.9,2.05,.36),m);panel.position.y=1.025;g.add(panel);

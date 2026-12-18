@@ -34,3 +34,9 @@ Los iconos de objeto del inventario se generan solos como una foto del modelo 3D
 **Generadores**: `BK.gen.blocks` (bloques con pasillos, salas de pilares y laberintos), `BK.gen.hangar` (almacén colosal) y `BK.gen.maze`. Pueden devolver `walls, pillars, lights, props, solids, decor`.
 
 **Modo retro**: por defecto activado (Ajustes). Baja la resolución interna, texturas sin suavizar y filtro VHS.
+
+## Interfaz y aspecto
+**Ficha del nivel**: cada nivel puede definir `info:{cls,desc,goal,danger}` (se muestra al entrar, con la tecla I y en la pausa).
+**Mapa de niveles** (pausa): sale de las `exits` de cada nivel; para colocar un nivel nuevo en el mapa añade su posición en `MAPPOS` (main.js).
+**Dispositivo del brazo** (V): pantalla LCD en 3D con estadísticas, estados y brújula hacia la salida elegida (mapa > «Guiarme con la flecha»).
+**Luz y color**: el motor usa espacio de color sRGB y tonos ACES; `ambient.intensity` de cada nivel se multiplica por 0,75. El efecto VHS es un post-proceso real (Ajustes > Efecto VHS).

@@ -1,6 +1,6 @@
 // THE HUB: túnel de carretera infinito con puertas numeradas. Zona segura de paso hacia otros niveles.
 BK.registerLevel({
- id:'the_hub',name:'The Hub',sub:'',lat:8,h:6,lampY:5.2,
+ id:'the_hub',info:{"cls": "Clase 0 · seguro", "desc": "Túnel de carretera infinito con puertas numeradas.", "goal": "Las puertas con luz llevan a otros niveles.", "danger": "Ninguno conocido."},name:'The Hub',sub:'',lat:8,h:6,lampY:5.2,
  fog:{color:0x2a2622,density:.03},ambient:{color:0x8a7a6a,intensity:.55},lightColor:0xffc070,panelColor:0xffd090,
  textures:()=>BK.tx.concrete({wall:'#7a746c',floor:'#2b2c2e',line:1}),
  generate:(cx,cz,hh,a)=>{if(cz)return{};const x0=(cx*a.CH-.5)*a.S,x1=x0+a.CH*a.S,W=[],L=[],PR=[],DE=[];
