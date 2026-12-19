@@ -2447,6 +2447,38 @@
     const STORAGE_KEY_POSITIONS = "backrooms_cartography_positions_v2";
     const STORAGE_KEY_VIEW = "backrooms_cartography_view_v2";
 
+
+    // ===== Mapa conceptual del Nivel 0 (imagen de Jimi) =====
+    // Subniveles 0.1-0.8 a la izquierda, Nivel 0 en el centro, conexiones a la derecha.
+    (()=>{const pos={"lvl-0":[1460,1080],"lvl-0-1":[180,10],"lvl-0-2":[180,260],"lvl-0-3":[180,510],"lvl-0-11":[560,1980],
+      "lvl-1":[2240,80],"manila-room":[2620,80],"lvl-minus-1":[2620,1480],"lvl-13":[2620,1760],"lvl-27":[2620,1980],
+      "lvl-2":[2240,1980],"the-hub":[1460,1980],"lvl-427":[560,1760],"the-void":[560,1480]};
+     BACKROOMS_DB.levels.forEach(l=>{if(pos[l.id]){l.x=pos[l.id][0];l.y=pos[l.id][1]}});
+     const mk=(id,number,name,x,y,overview,entry,exit)=>({id,isCenter:false,x,y,continuity:"FANDOM",difficultyCategory:"SAFE",visualType:"sublevel",overview,
+      identification:{number,name,aliases:"",continuityLabel:"Mapa conceptual del Nivel 0 / Fandom ES",survivalClass:"Clase 2",status:"En el juego"},
+      environment:{appearance:overview,architecture:"Generación infinita por zonas con cotas y rampas, como el resto del juego.",lighting:"Según la foto de referencia del mapa conceptual.",climate:"Variable.",sounds:"Zumbido y pasos, según el nivel.",anomalies:"Transiciones sin pantalla de carga.",specialFeatures:"Aspecto según las láminas de fotos de Jimi.",variations:"Zonas que cambian de ambiente al acercarse a una salida."},
+      entities:{summary:"Según la wiki cuando es claro; si no, pocas o ninguna.",list:[]},
+      objects:{summary:"Suministros escasos repartidos por zonas.",items:[]},
+      security:{difficulty:"Clase 2",generalSafety:"Explorar con linterna (F).",stability:"Infinito por streaming.",mainRisks:"Perderse; entidades según el nivel.",recommendations:"Usa el mapa en pausa y la flecha guía.",coloniesPossible:"No."},
+      communities:{summary:"Sin comunidades conocidas.",groups:[]},
+      entries:[{origin:"Level 0",method:entry,conditions:"Mapa conceptual de Jimi; salidas temáticas, exóticas más raras.",probability:"Alcanzable sin explorar eternamente."}],
+      exits:[{targetId:"lvl-0",destination:"Level 0",method:exit,conditions:"Salida de vuelta en el juego.",stability:"Estable",warning:""}],
+      sources:[{title:"Backrooms Fandom ES — "+number,url:"https://backrooms.fandom.com/es/wiki/"+number.replace(" ","_")}]});
+     const NEW=[["lvl-0-4", "Level 0.4", "Totally Remodeled", 180, 760, "Oficina blanca/gris vacía, moqueta seca y pilares blancos.", "Puerta beige desde Level 0 (wiki)", "Noclipear de vuelta a Level 0; zonas de casa a 0.7"], ["lvl-0-5", "Level 0.5", "Vigas y entresuelos", 180, 1010, "Hormigón amarillo, vigas y plantas a distinta cota.", "Zona de vigas desde Level 0", "Rampas de vuelta a Level 0"], ["lvl-0-6", "Level 0.6", "Lights Out", 180, 1260, "Oscuridad casi total y una ventana lejana.", "Zona que se apaga desde Level 0", "Linterna y zona con zumbido a Level 0"], ["lvl-0-7", "Level 0.7", "The House", 180, 1510, "Casa infinita: papel floral, moqueta roja, escalera y cortinas.", "Puerta de casa desde Level 0", "Puerta con cristal a Level 232 o vuelta a Level 0"], ["lvl-0-8", "Level 0.8", "Flooded Halls", 180, 1760, "Hormigón inundado con reflejos de fluorescentes.", "Suelo inundado desde Level 0", "Seguir el agua a Level 37 o suelo seco a Level 0"], ["lvl-37", "Level 37", "Sublimity", 2240, 360, "Piscinas cubiertas turquesa, pilares blancos y claraboyas. Sin entidades.", "Zona inundada / mapa conceptual", "Pasillos del hotel a Level 188; vuelta a Level 0"], ["lvl-44", "Level 44", "Shining Corner", 2620, 360, "Búnker de metal oscuro y puertas blindadas.", "Puerta blindada desde Level 0", "Puerta metálica de vuelta"], ["lvl-46", "Level 46", "The Wasteland", 2240, 640, "Cueva de arena y roca cálida.", "Arena bajo la moqueta", "Arena que vuelve a moqueta: Level 0"], ["lvl-113", "Level 113", "The Courtyard", 2620, 640, "Patio nocturno, fachadas con ventanas encendidas.", "Patio imposible desde Level 0", "Cruzar el patio a Level 0"], ["lvl-188", "Level 188", "Windowed Courtyard", 2240, 920, "Habitaciones oscuras y ventanas depredadoras.", "Ventana oscura desde Level 0", "Hotel a Level 37 (wiki); ventana con niebla a Level 0"], ["lvl-232", "Level 232", "Liminal House", 2620, 920, "Casa de papel floral y puerta de madera con cristal.", "Puerta con cristal desde Level 0", "Puerta con cristal de vuelta; casa a 0.7"], ["lvl-262", "Level 262", "Christmas Door", 2240, 1200, "Puerta rodeada de luces navideñas, moqueta roja.", "Puerta con luces de colores", "Seguir las luces de vuelta"], ["lvl-313", "Level 313", "Glass Office", 2620, 1200, "Mamparas de cristal y luz amarillenta.", "Mampara de cristal desde Level 0", "Mampara a Level 0; cristal a Level 13"], ["lvl-421", "Level 421", "Ball Pit", 2240, 1480, "Piscina de bolas de colores infinita.", "Bolas bajo la moqueta", "Bolas que vuelven a moqueta"], ["lvl-38", "Level 38", "Floating City", 2240, 1760, "Edificios flotando sobre niebla rosa al atardecer.", "Atardecer imposible desde Level 0", "Caminar hacia el atardecer a Level 0"]];
+     NEW.forEach(a=>BACKROOMS_DB.levels.push(mk(...a)));
+     const conn=(from,to,label,method)=>BACKROOMS_DB.connections.push({id:"conn-"+from+"-"+to,from,to,type:"special",continuity:"FANDOM",label,method,conditions:"En el juego: salida temática desde el Nivel 0 (mapa conceptual).",procedure:method,risks:"Según el nivel destino.",reliability:"Esquema visual orientativo de Jimi",sourceTitle:"Mapa conceptual del Nivel 0",sourceUrl:"https://backrooms.fandom.com/es/wiki/Nivel_0"});
+     NEW.forEach(a=>{conn("lvl-0",a[0],a[6],a[6]);conn(a[0],"lvl-0","Vuelta al Nivel 0",a[7])});
+     conn("lvl-0-8","lvl-37","Seguir el agua","Pasillos inundados que se vuelven piscinas");
+     conn("lvl-188","lvl-37","Pasillos del hotel","Documentado en la wiki: el hotel se desvanece en Level 37");
+     conn("lvl-37","lvl-188","Pasillos del hotel","De las piscinas a las ventanas");
+     conn("lvl-0-7","lvl-232","Puerta con cristal","Casa a casa liminal");
+     conn("lvl-232","lvl-0-7","La casa","Vuelta a 0.7");
+     conn("lvl-0-4","lvl-0-7","Zonas de casa","Remodelado que se vuelve casa");
+     conn("lvl-313","lvl-13","Puertas de cristal","Oficina de cristal a apartamentos");
+     const l0=BACKROOMS_DB.levels.find(l=>l.id==="lvl-0");
+     NEW.forEach(a=>l0.exits.push({targetId:a[0],destination:a[1]+" ("+a[2]+")",method:a[6],conditions:"Mapa conceptual del Nivel 0.",stability:"En el juego",warning:""}));
+    })();
+
     const INITIAL_COORDS = {};
     BACKROOMS_DB.levels.forEach(lvl => {
       INITIAL_COORDS[lvl.id] = { x: lvl.x, y: lvl.y };
