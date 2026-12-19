@@ -10,8 +10,8 @@ BK.registerLevel({
  blackout:{every:[150,300],dur:[30,60]},
  ents:[{id:'faceling',every:[40,90],max:2},{id:'hound',every:[70,140],max:1},{id:'skinstealer',every:[40,80],max:1,dark:true},{id:'duller',every:[40,80],max:1,dark:true}],
  exits:[
-  {to:'level2',kind:'zone',label:'Level 2 · Pipe Dreams',minVisited:6,tint:{fog:0x8a4a2a,amb:0xe8a070},place:a=>a.zoneAt(300,450,1)},
-  {to:'the_hub',kind:'door',label:'The Hub',minVisited:8,place:a=>BK.gen.hangarExit(G1,a,200,320,2)}],
+  {to:'level2',kind:'zone',label:'Level 2 · Pipe Dreams',minVisited:3,tint:{fog:0x8a4a2a,amb:0xe8a070},place:a=>a.zoneAt(195,292,1)},
+  {to:'the_hub',kind:'door',label:'The Hub',minVisited:4,place:a=>BK.gen.hangarExit(G1,a,130,208,2)}],
  events:[{every:[60,140],run:a=>a.oddSound()}],
  onEnter:a=>a.toast('Level 1 — Habitable Zone',3500)
 });

@@ -1242,16 +1242,15 @@
             { origin: "Level 283 / Otros niveles", method: "Puertas específicas o fallos espaciales", conditions: "Documentado en rutas de retorno anómalas.", probability: "Rara." }
           ],
           exits: [
-            { targetId: "lvl-1", destination: "Level 1 (Habitable Zone)", method: "No-clipping a través de una pared", conditions: "Localizar una pared más oscura o con iluminación parpadeante y atravesarla (Wikidot).", stability: "Estable / Principal salida canónica", warning: "Requiere concentración y no entrar en pánico." },
+            { targetId: "lvl-1", destination: "Level 1 (Habitable Zone)", method: "Vagar lejos: las salas se convierten poco a poco en garajes; o puerta blanca", conditions: "Transición gradual andando (sin carga en el juego) o encontrar la puerta blanca (Fandom ES).", stability: "Estable / Principal salida canónica", warning: "En el juego aparece antes de lo realista para poder recorrer niveles." },
             { targetId: "manila-room", destination: "The Manila Room", method: "Caminar grandes distancias en una dirección", conditions: "Aparece aleatoriamente tras recorrer largas extensiones en Level 0 (Wikidot).", stability: "Ocasional", warning: "Es uno de los pocos lugares donde sí pueden encontrarse exploradores." },
             { targetId: "lvl-0-1", destination: "Level 0.1 (Zenith Station / Danger Zone)", method: "No-clipping / Transición por zonas degradadas", conditions: "Variante documentada como subnivel directo de Level 0.", stability: "Incierta", warning: "Entorno considerablemente más peligroso que Level 0." },
             { targetId: "lvl-0-2", destination: "Level 0.2 (Remodeled Mess)", method: "Encontrar una sección en obras / remodelación", conditions: "Subnivel de transición con paredes sin terminar.", stability: "Ocasional", warning: "Riesgo estructural." },
             { targetId: "lvl-0-3", destination: "Level 0.3 (The Icy Rooms)", method: "Avanzar hacia áreas con descenso brusco de temperatura", conditions: "Documentado principalmente en Fandom / subniveles.", stability: "Incierta", warning: "Riesgo severo de hipotermia." },
             { targetId: "lvl-0-11", destination: "Level 0.11 (Water Damage)", method: "Zonas con inundación creciente en la moqueta", conditions: "Subnivel derivado de la degradación hídrica de Level 0.", stability: "Ocasional", warning: "Humedad extrema y deterioro estructural." },
-            { targetId: "lvl-minus-1", destination: "Level -1 (The Greyscale Halls)", method: "No-clipping en puntos específicos o puertas anómalas", conditions: "Conexión documentada en Fandom y registros antiguos.", stability: "Incierta", warning: "Entorno monocromático altamente desorientador." },
-            { targetId: "lvl-13", destination: "Level 13 (The Infinite Apartments)", method: "No-clipping por paredes o suelos específicos", conditions: "Salida secundaria documentada en registros alternativos.", stability: "Rara", warning: "No confundir con rutas estándar." },
-            { targetId: "lvl-27", destination: "Level 27 (The Woodrooms)", method: "Atravesar paneles de madera anómalos", conditions: "Reportado en rutas específicas de exploración.", stability: "Ocasional", warning: "Cambios bruscos de arquitectura." },
-            { targetId: "lvl-427", destination: "Level 427 (Fandom / Otras wikis)", method: "Anomalías específicas de transición", conditions: "Documentado fuera del canon estricto de Wikidot.", stability: "Discutida", warning: "Verificar continuidad de origen." },
+            { targetId: "lvl-minus-1", destination: "Level -1 (The Greyscale Halls)", method: "Romper / atravesar una pared", conditions: "Documentado en Fandom ES: romper una pared lleva al Nivel -1.", stability: "Incierta", warning: "Entorno monocromático altamente desorientador." },
+            { targetId: "lvl-13", destination: "Level 13 (The Infinite Apartments)", method: "Puertas correderas de cristal tipo invernadero", conditions: "Documentado en Fandom: puertas de cristal raras llevan al Nivel 13.", stability: "Rara", warning: "No confundir con rutas estándar." },
+            { targetId: "lvl-27", destination: "Level 27 (The Woodrooms)", method: "Romper el suelo y bajar por el hueco", conditions: "Documentado en Fandom ES: romper el suelo lleva al Nivel 27.", stability: "Ocasional", warning: "Cambios bruscos de arquitectura." },
             { targetId: "the-void", destination: "The Void", method: "No-clipping profundo fuera de los límites del nivel", conditions: "Caer a través del suelo o atravesar zonas sin geometría.", stability: "Peligrosa / Irreversible", warning: "Caída eterna hacia la nada; muerte casi segura." }
           ],
           sources: [
@@ -1411,7 +1410,8 @@
           ],
           exits: [
             { targetId: "lvl-0", destination: "Level 0", method: "Salir por la puerta principal", conditions: "Devuelve directamente a los pasillos de Level 0.", stability: "Estable", warning: "El aislamiento espacial vuelve a activarse al salir." },
-            { targetId: "lvl-1", destination: "Level 1", method: "No-clipping guiado por las instrucciones de la sala", conditions: "Seguir las indicaciones escritas sobre la mesa para localizar una salida hacia Level 1.", stability: "Confirmada", warning: "Seguir el procedimiento con calma." }
+            { targetId: "lvl-1", destination: "Level 1", method: "Permanecer en la sala un tiempo prolongado", conditions: "La wiki indica que quedarse en la habitación Manila conduce al Nivel 1 o al Nivel 2.", stability: "Confirmada", warning: "Seguir el procedimiento con calma." },
+            { targetId: "lvl-2", destination: "Level 2 (Pipe Dreams)", method: "Permanecer en la sala un tiempo prolongado", conditions: "Alternativa documentada a la salida hacia Level 1.", stability: "Confirmada", warning: "Nivel 2 es hostil y caluroso." }
           ],
           sources: [
             { title: "Backrooms Wikidot — Level 0 (Sección The Manila Room)", url: "https://backrooms-wiki.wikidot.com/level-0" }
@@ -1480,8 +1480,7 @@
             { origin: "Level 0", method: "No-clipping accidental o puertas defectuosas", conditions: "Ocurre al atravesar zonas oscuras o severamente dañadas de Level 0.", probability: "Baja / Accidental." }
           ],
           exits: [
-            { targetId: "lvl-0", destination: "Level 0", method: "Retroceder por zonas iluminadas con luz amarilla", conditions: "Buscar paredes intactas con el zumbido clásico de Level 0.", stability: "Incierta", warning: "No siempre funciona en el primer intento." },
-            { targetId: "lvl-1", destination: "Level 1", method: "Puertas metálicas de salida", conditions: "Documentado en rutas de escape hacia zonas de hormigón.", stability: "Ocasional", warning: "Pueden estar vigiladas por entidades." }
+            { targetId: "lvl-0", destination: "Level 0", method: "Retroceder por zonas iluminadas con luz amarilla", conditions: "Buscar paredes intactas con el zumbido clásico de Level 0.", stability: "Incierta", warning: "No siempre funciona en el primer intento." }
           ],
           sources: [
             { title: "Backrooms Wikidot — Level 0.1", url: "https://backrooms-wiki.wikidot.com/level-0-1" },
@@ -2298,29 +2297,14 @@
           to: "lvl-27",
           type: "special",
           continuity: "WIKIDOT",
-          label: "Paneles de madera",
-          method: "Atravesar revestimientos de madera",
-          conditions: "Localizar paredes donde el papel tapiz amarillo es sustituido por madera barnizada.",
+          label: "Romper el suelo",
+          method: "Romper el suelo y bajar por el hueco",
+          conditions: "Documentado en Fandom ES: romper el suelo del Nivel 0 lleva al Nivel 27 (raro: The Void).",
           procedure: "Cruzar hacia las habitaciones de madera de Level 27.",
           risks: "Bajo; Level 27 es un entorno calmado.",
           reliability: "Documentada en registros de exploración",
           sourceTitle: "Backrooms Wikidot — Level 27",
           sourceUrl: "https://backrooms-wiki.wikidot.com/level-27"
-        },
-        {
-          id: "conn-0-427",
-          from: "lvl-0",
-          to: "lvl-427",
-          type: "fandom",
-          continuity: "FANDOM",
-          label: "Ruta Fandom",
-          method: "Anomalía espacial específica",
-          conditions: "Documentada exclusivamente en Backrooms Fandom.",
-          procedure: "Transición anómala reportada desde Level 0.",
-          risks: "Desorientación.",
-          reliability: "Solo Fandom (No presente en Wikidot)",
-          sourceTitle: "Backrooms Fandom — Level 427",
-          sourceUrl: "https://backrooms.fandom.com/wiki/Level_427"
         },
         {
           id: "conn-0-void",

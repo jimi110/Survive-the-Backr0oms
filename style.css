@@ -115,3 +115,6 @@ body.vhs #game{image-rendering:auto}
 .bs.sel{border-color:#ffd870;box-shadow:0 0 12px rgba(255,216,112,.55),inset 0 2px 6px rgba(0,0,0,.5);background:radial-gradient(#3a2812,#1c1208)}
 .bs small{background:#000a;border-radius:6px;padding:0 4px;font-size:.62rem}
 #bagInfo{font-size:.78rem;max-width:380px;line-height:1.35}#bagInfo i{opacity:.55;font-size:.68rem}
+
+#torchBtn{position:fixed;z-index:4;width:40px;height:40px;line-height:40px;text-align:center;border:2px solid rgba(217,200,106,.5);background:rgba(10,8,0,.35);border-radius:8px;top:calc(16px + env(safe-area-inset-top));right:calc(160px + env(safe-area-inset-right));display:flex;align-items:center;justify-content:center;color:#d9c86a;opacity:.38}
+#touchUI #torchBtn.on{background:rgba(255,230,160,.45);color:#fff2c8;opacity:.9}

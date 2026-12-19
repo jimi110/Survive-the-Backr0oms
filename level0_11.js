@@ -8,8 +8,8 @@ BK.registerLevel({
  generate:G11,
  loot:{count:[4,6],table:{almond:.3,food:.24,med:.3,note:.16}},
  exits:[
-  {to:'level0',kind:'zone',label:'Level 0',minVisited:4,tint:{fog:0xa89b4c,amb:0xe0d28a},place:a=>a.zoneAt(140,220,1)},
-  {to:'level1',kind:'door',label:'Level 1 · Habitable Zone',minVisited:8,place:a=>BK.gen.exitAt(G11,a,260,380,2)}],
+  {to:'level0',kind:'zone',label:'Level 0',minVisited:2,tint:{fog:0xa89b4c,amb:0xe0d28a},place:a=>a.zoneAt(91,143,1)},
+  {to:'level1',kind:'door',label:'Level 1 · Habitable Zone',minVisited:4,place:a=>BK.gen.exitAt(G11,a,169,247,2)}],
  events:[{every:[50,120],run:a=>a.oddSound()}],
  onEnter:a=>a.toast('Level 0.11 — Water Damage',3500)
 });

@@ -6,5 +6,5 @@ BK.registerLevel({
  textures:()=>BK.tx.office({wall:'#cdb99f',floor:'#7a5a44',ceil:'#ebe5d8'}),
  generate:G13,loot:{count:[4,6],table:{almond:.3,food:.3,med:.2,note:.2}},
  ents:[{id:'faceling',every:[30,70],max:3}],
- exits:[{to:'the_hub',kind:'door',label:'The Hub',minVisited:6,place:a=>BK.gen.exitAt(G13,a,200,320,1)}],
+ exits:[{to:'the_hub',kind:'door',label:'The Hub',minVisited:3,place:a=>BK.gen.exitAt(G13,a,130,208,1)}],
  events:[{every:[60,120],run:a=>a.oddSound()}],onEnter:a=>a.toast('Level 13 — Infinite Apartments',3500)});

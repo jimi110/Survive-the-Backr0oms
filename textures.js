@@ -19,7 +19,7 @@ const gray=c=>mk(c.width,c.height,(x,w,h)=>{x.drawImage(c,0,0);const im=x.getIma
 return{prng,mk,tex,noise,fbm,mul,mulF,grain,blob,gray,canvas:(w,h,fn)=>tex(mk(w,h,fn))}})();
 
 // Texturas limpias: patrón nítido, muy poco ruido; el relieve (bump) sale solo del patrón, sin grano.
-BK.tx.office=(o={})=>{const{mk,tex,fbm,mul,mulF,grain,blob,gray,prng}=BK.tx,F=BK.low?512:1024,c={wall:'#d6cb78',floor:'#bba95c',ceil:'#e0dbbd',mold:0,peel:0,frost:0,...o};
+BK.tx.office=(o={})=>{const{mk,tex,fbm,mul,mulF,grain,blob,gray,prng}=BK.tx,F=BK.low?512:2048,WD=BK.low?512:1024,HD=BK.low?1024:2048,CD=BK.low?512:1024,c={wall:'#d6cb78',floor:'#bba95c',ceil:'#e0dbbd',mold:0,peel:0,frost:0,...o};
  // Papel pintado: franjas con relieve suave y motivo floral tono sobre tono
  const wb=mk(512,1024,(x,w,h)=>{x.fillStyle=c.wall;x.fillRect(0,0,w,h);
   for(let i=0;i<w;i+=64){const g=x.createLinearGradient(i,0,i+64,0);g.addColorStop(0,'rgba(255,252,190,.0)');g.addColorStop(.25,'rgba(255,252,190,.22)');g.addColorStop(.5,'rgba(255,252,190,.0)');g.addColorStop(.52,'rgba(90,82,30,.16)');g.addColorStop(.56,'rgba(90,82,30,0)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(i,0,64,h)}
@@ -31,10 +31,10 @@ BK.tx.office=(o={})=>{const{mk,tex,fbm,mul,mulF,grain,blob,gray,prng}=BK.tx,F=BK
    petal(xx+20,yy+44,.9,12,3);petal(xx-20,yy+44,-.9,12,3);x.beginPath();x.arc(xx,yy+50,2.4,0,6.3);x.fill()}
   x.fillStyle='#8c7a3e';x.fillRect(0,h-84,w,84);x.fillStyle='#a8924c';x.fillRect(0,h-84,w,6);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,h-78,w,4);
   x.fillStyle='#bfae60';x.fillRect(0,0,w,18);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,18,w,4)});
- const wall=mk(512,1024,(x,w,h)=>{x.drawImage(wb,0,0);const r=prng(5),g=x.createLinearGradient(0,h*.78,0,h);g.addColorStop(0,'rgba(90,70,20,0)');g.addColorStop(1,'rgba(90,70,20,.16)');x.fillStyle=g;x.fillRect(0,h*.78,w,h*.22);
+ const wall=mk(WD,HD,(x,w,h)=>{x.imageSmoothingEnabled=true;x.drawImage(wb,0,0,w,h);const r=prng(5),g=x.createLinearGradient(0,h*.78,0,h);g.addColorStop(0,'rgba(90,70,20,0)');g.addColorStop(1,'rgba(90,70,20,.16)');x.fillStyle=g;x.fillRect(0,h*.78,w,h*.22);
   for(let i=0;i<c.mold;i++)blob(x,w,h,r()*w,h*.35+r()*h*.6,50+r()*110,'34,46,28',.5);for(let i=0;i<c.frost;i++)blob(x,w,h,r()*w,r()*h,50+r()*120,'235,246,255',.5);
   for(let i=0;i<c.peel;i++){const px=r()*w,py=h*.1+r()*h*.55;x.fillStyle='rgba(205,200,178,.92)';x.strokeStyle='rgba(70,60,40,.5)';x.lineWidth=2;x.beginPath();x.moveTo(px,py);for(let k=1;k<7;k++){const a=k/7*6.28;x.lineTo(px+Math.cos(a)*(30+r()*50),py+Math.sin(a)*(40+r()*70))}x.closePath();x.fill();x.stroke()}
-  mul(x,w,h,fbm(w,h,11),.08);grain(x,w,h,2.5,3)});
+  mul(x,w,h,fbm(w,h,11),.08);grain(x,w,h,2.5,3);grain(x,w,h,1.6,17)});
  // Moqueta de losetas de oficina (50 cm) con fibra corta y juntas
  const fb=mk(F,F,(x,w,h)=>{x.fillStyle=c.floor;x.fillRect(0,0,w,h);const n=8,t=w/n,r=prng(12);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=(r()-.5)*.07;x.fillStyle=v>0?`rgba(255,248,200,${v})`:`rgba(40,30,0,${-v})`;x.fillRect(i*t,j*t,t,t)}
@@ -45,12 +45,12 @@ BK.tx.office=(o={})=>{const{mk,tex,fbm,mul,mulF,grain,blob,gray,prng}=BK.tx,F=BK
   x.lineWidth=1;for(let n=0;n<90000*k*k;n++){const px=r()*w,py=r()*h,l=2+r()*3,a=r()*6.3,v=r();x.strokeStyle=v<.5?`rgba(40,30,0,${.05+r()*.07})`:`rgba(255,246,190,${.05+r()*.07})`;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
   mul(x,w,h,fbm(w,h,31,[2,4,8,16],[.35,.3,.2,.15]),.12);grain(x,w,h,3,4)});
  // Techo de placas acústicas: perforaciones en rejilla regular, juntas y alguna fisura
- const cb=mk(512,512,(x,w,h)=>{x.fillStyle=c.ceil;x.fillRect(0,0,w,h);const t=w/4,r=prng(7);
+ const cb=mk(CD,CD,(x,w,h)=>{x.fillStyle=c.ceil;x.fillRect(0,0,w,h);const t=w/4,r=prng(7);
   for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=(r()-.5)*.06;x.fillStyle=v>0?`rgba(255,255,235,${v})`:`rgba(70,60,20,${-v})`;x.fillRect(i*t,j*t,t,t)}
   for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let a=7;a<t-4;a+=7)for(let b=7;b<t-4;b+=7){const px=i*t+a+((b/7)&1)*3,py=j*t+b;x.fillStyle='rgba(80,70,36,.42)';x.beginPath();x.arc(px,py,1.3,0,6.3);x.fill();x.fillStyle='rgba(255,252,230,.3)';x.beginPath();x.arc(px+.9,py+.9,.8,0,6.3);x.fill()}
   x.fillStyle='rgba(70,62,30,.6)';for(let i=0;i<=4;i++){x.fillRect(i*t-2,0,4,h);x.fillRect(0,i*t-2,w,4)}x.fillStyle='rgba(255,252,230,.6)';for(let i=0;i<=4;i++){x.fillRect(i*t+2,0,1,h);x.fillRect(0,i*t+2,w,1)}});
- const ceil=mk(512,512,(x,w,h)=>{x.drawImage(cb,0,0);const r=prng(8);for(let i=0;i<(c.mold?5:1);i++)blob(x,w,h,r()*w,r()*h,50+r()*90,c.mold?'60,70,40':'120,100,40',c.mold?.3:.09);for(let i=0;i<c.frost;i++)blob(x,w,h,r()*w,r()*h,50+r()*90,'235,246,255',.4);mul(x,w,h,fbm(w,h,5),.07);grain(x,w,h,2.5,2)});
- return{wall:tex(wall,2,1),floor:tex(floor,40,40),ceil:tex(ceil,80,80),wallBump:tex(gray(wb),2,1),floorBump:tex(gray(fb),40,40),ceilBump:tex(gray(cb),80,80),bumpScale:{wall:.5,floor:.8,ceil:.5}}};
+ const ceil=mk(CD,CD,(x,w,h)=>{x.drawImage(cb,0,0);const r=prng(8);for(let i=0;i<(c.mold?5:1);i++)blob(x,w,h,r()*w,r()*h,50+r()*90,c.mold?'60,70,40':'120,100,40',c.mold?.3:.09);for(let i=0;i<c.frost;i++)blob(x,w,h,r()*w,r()*h,50+r()*90,'235,246,255',.4);mul(x,w,h,fbm(w,h,5),.07);grain(x,w,h,2.5,2)});
+ return{wall:tex(wall,2,1),floor:tex(floor,40,40),ceil:tex(ceil,80,80),wallBump:tex(gray(wall),2,1),floorBump:tex(gray(fb),40,40),ceilBump:tex(gray(cb),80,80),bumpScale:{wall:.5,floor:.8,ceil:.5}}};
 BK.tx.concrete=(o={})=>{const{mk,tex,fbm,mul,grain,blob,gray,prng}=BK.tx,F=BK.low?512:1024,c={wall:'#8e9194',floor:'#646668',line:0,...o};
  const wb=mk(512,1024,(x,w,h)=>{x.fillStyle=c.wall;x.fillRect(0,0,w,h);
   for(let k=1;k<4;k++){x.fillStyle='rgba(40,42,44,.5)';x.fillRect(0,k*256-1,w,3);x.fillStyle='rgba(225,228,232,.22)';x.fillRect(0,k*256+2,w,2)}

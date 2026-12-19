@@ -6,5 +6,5 @@ BK.registerLevel({
  textures:()=>BK.tx.office({wall:'#b4b4b4',floor:'#8e8e8e',ceil:'#d8d8d8'}),
  generate:GM1,loot:{count:[3,5],table:{almond:.3,food:.3,med:.2,note:.2}},
  ents:[{id:'smiler',every:[80,150],max:1},{id:'faceling',every:[40,90],max:2}],
- exits:[{to:'level0',kind:'door',label:'Level 0',minVisited:6,place:a=>BK.gen.exitAt(GM1,a,260,380,1)}],
+ exits:[{to:'level0',kind:'door',label:'Level 0',minVisited:3,place:a=>BK.gen.exitAt(GM1,a,169,247,1)}],
  events:[{every:[60,120],run:a=>a.oddSound()}],onEnter:a=>a.toast('Level -1 — Greyscale Halls',3500)});
